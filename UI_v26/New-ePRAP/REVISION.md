@@ -1,0 +1,1 @@
+Practical examinations only. Case selection opens directly in the selected mode. Case footer: Choose Another Case (retain filters and settings), Change Mode of Study, Back to Main Menu. Existing media and backend limitations remain. Visuals are edited original mockups.

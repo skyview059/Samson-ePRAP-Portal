@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genius Class Learning Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Gabarito:wght@400..900&amp;family=Literata:opsz,wght@7..72,400..700&amp;display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  /* Layout: a left rail and a location bar; every screen leads with the next action; one lesson has three rooms (Read is a page, Listen is a player, Watch is a stage). */
+  color-scheme:light;
+  --paper:#f2f6f3;   /* page */
+  --ink:#10231c;     /* text */
+  --pine:#0b3d30;    /* deep brand green: action surfaces, the Listen and Watch rooms */
+  --leaf:#17785c;    /* brand green: controls and progress */
+  --mint:#e2f1e9;    /* tint: selected states and meter tracks */
+  --sun:#f6b443;     /* warm accent: exam countdown only */
+  --surface:#fff;--ink2:#30433b;--muted:#56685f;--line:#dde7e1;--line2:#c8d6cf;--leaf-d:#0f5f48;--tint:#f1f8f4;--mint2:#cde6d9;
+  --warn:#7a4a00;--warnbg:#fdf0d3;--bad:#a12a22;--badbg:#fdecea;
+  --s-read:#12a37a;--s-listen:#f47230;--s-watch:#257de0; /* chart series; checked for colour-blind separation */
+  --font-display:"Gabarito","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-read:"Literata",Georgia,Cambria,"Times New Roman",serif;
+  --sh:0 1px 2px rgba(16,35,28,.05),0 14px 32px -20px rgba(16,35,28,.4);
+  --side:236px;--topH:58px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.55 var(--font-body)}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance}
+h1{font-size:clamp(24px,2.8vw,31px);line-height:1.12;font-weight:800}
+h2{font-size:20px;line-height:1.25;font-weight:700}
+h3{font-size:16.5px;line-height:1.3;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+button:disabled{cursor:default}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px;border-radius:8px}
+.hero :focus-visible,.night :focus-visible,.video :focus-visible,.mini :focus-visible{outline-color:#fff}
+main:focus{outline:0}
+.i{flex:none;display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100%}
+.side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--surface);border-right:1px solid var(--line);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;width:100%;padding:4px 6px 16px}
+.logo{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--pine),#2a9070)}
+.brand b{display:block;font:800 14.5px/1.1 var(--font-display);letter-spacing:.05em}
+.brand small{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:11px;color:var(--ink2);font-weight:700;font-size:14.5px}
+.nav button:hover{background:var(--tint)}
+.nav button[aria-current=page]{background:var(--mint);color:var(--pine)}
+.grow{flex:1;min-width:0}
+.pref{padding:12px 10px 10px;border-radius:14px;background:var(--tint);border:1px solid var(--line);margin-bottom:6px}
+.pref small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:0 2px 8px}
+.pref .seg{background:var(--surface);border:1px solid var(--line)}
+.pref .seg button{flex-direction:column;gap:3px;padding:7px 2px;font-size:11.5px}
+.pref .seg button[aria-pressed=true]{background:var(--pine);color:#fff;box-shadow:none}
+.me{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px}
+.me:hover,.me[aria-current=page]{background:var(--tint)}
+.me b{display:block;font-size:13.5px;line-height:1.2}
+.me small{display:block;font-size:11.5px;color:var(--muted)}
+.avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:#fff;font-weight:700;font-size:13px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;min-height:var(--topH);padding:10px 28px;background:rgba(242,246,243,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.mlogo{display:none}
+#bc{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+#bc::-webkit-scrollbar{display:none}
+.bc{display:flex;align-items:center;margin:0;padding:0;list-style:none;font-size:13px;font-weight:700;white-space:nowrap}
+.bc li{display:flex;align-items:center}
+.bc li+li:before{content:"";width:6px;height:6px;margin:0 11px 0 7px;border-top:1.6px solid var(--line2);border-right:1.6px solid var(--line2);transform:rotate(45deg)}
+.bc button,.bc .here{display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border-radius:6px}
+.bc button{color:var(--leaf)}
+.bc button:hover{color:var(--pine);text-decoration:underline}
+.bc .here{color:var(--ink)}
+.sbox{position:relative}
+.sbox .i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.sbox input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--line2);border-radius:11px;background:var(--surface)}
+.search{flex:0 1 250px}
+.streak{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:99px;background:var(--warnbg);color:var(--warn);font-weight:700;font-size:13px;white-space:nowrap}
+.top .avatar{width:34px;height:34px}
+.page{width:100%;max-width:1160px;margin:0 auto;padding:26px 28px 44px}
+body.hasmini .page{padding-bottom:124px}
+.foot{margin-top:36px;color:var(--muted);font-size:12px;max-width:86ch}
+.tabs{display:none}
+
+/* ---------- shared pieces ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.soft{background:var(--tint);border-color:var(--mint2)}
+.eyebrow{display:block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+.hint{color:var(--muted);font-size:13px}
+.tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;background:var(--warnbg);color:var(--warn);font:700 10.5px/1.4 var(--font-body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;vertical-align:middle}
+.tag.ok{background:var(--mint);color:var(--pine)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:12px;background:var(--leaf);color:#fff;font-weight:700;font-size:14.5px;line-height:1.2;text-decoration:none;transition:background .15s,transform .1s}
+.btn:hover{background:var(--leaf-d)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--mint);color:var(--pine)}
+.btn.ghost:hover{background:var(--mint2)}
+.btn.line{background:var(--surface);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.line:hover{background:var(--tint)}
+.btn.sm{padding:8px 12px;font-size:13.5px;border-radius:10px}
+.link{display:inline-flex;align-items:center;gap:4px;color:var(--leaf);font-weight:700;font-size:13.5px}
+.link:hover{text-decoration:underline}
+.link2:hover{color:var(--leaf);text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 12px}
+.pagehead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.pagehead p{color:var(--muted);margin-top:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:14px}
+.pb{display:block;height:8px;border-radius:99px;background:var(--mint);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:99px;background:var(--leaf)}
+.empty{padding:30px 16px;border:1px dashed var(--line2);border-radius:14px;background:var(--tint);color:var(--muted);text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line2);font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.chip:hover{box-shadow:inset 0 0 0 1px var(--leaf)}
+.chip[aria-pressed=true]{background:var(--pine);box-shadow:none;color:#fff}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--mint)}
+.seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--pine);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--surface);box-shadow:0 1px 3px rgba(11,61,48,.2)}
+.ibtn{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--pine)}
+button.ibtn:hover{background:var(--mint2)}
+.ibtn.plain{background:transparent;color:var(--muted)}
+button.ibtn.plain:hover{background:var(--tint);color:var(--ink)}
+textarea{display:block;width:100%;min-height:92px;padding:10px 12px;border:1px solid var(--line2);border-radius:11px;background:var(--surface);resize:vertical}
+textarea:focus,.sbox input:focus{outline:2px solid var(--leaf);outline-offset:1px}
+.sw{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:var(--line2);transition:background .15s}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw[aria-checked=true]{background:var(--leaf)}
+.sw[aria-checked=true] i{transform:translateX(18px)}
+.set{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set>span{font-weight:700;font-size:14px}
+.rows>.qrow:first-child,.rows>.srow:first-child{border-top:0}
+.qrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.mart{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.mart b{font:800 16px/1 var(--font-display)}
+.lt{flex:1;min-width:0;padding:3px 0}
+.lt b{display:block;font-size:14.5px;font-weight:700;line-height:1.3}
+.lt small{display:block;color:var(--muted);font-size:12.5px}
+button.lt:hover b{color:var(--leaf)}
+.qn{flex:none;width:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13px}
+
+/* ---------- home ---------- */
+.hello{margin-bottom:16px}
+.hello p{color:var(--muted);margin-top:4px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:26px;color:#fff;background:linear-gradient(118deg,var(--pine) 0%,#12624c 55%,#35906f 100%)}
+.hero:after{content:"";position:absolute;right:-80px;top:-110px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.17),transparent 66%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .eyebrow{color:#bfe7d5}
+.hero h2{font-size:clamp(22px,2.6vw,29px);font-weight:800;line-height:1.12;margin:8px 0 6px}
+.hero .sub{font-size:14px;opacity:.9}
+.hero .pb{background:rgba(255,255,255,.22);margin:16px 0 18px}
+.hero .pb i{background:#fff}
+.hero .how{font-size:13px;opacity:.9;margin-bottom:9px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.door{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:15px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);color:#fff;transition:background .15s,transform .15s}
+.door:hover{background:rgba(255,255,255,.22);transform:translateY(-1px)}
+.door b{display:block;font:700 17px/1.15 var(--font-display)}
+.door small{display:block;font-size:12.5px;opacity:.85}
+.door.pri{background:#fff;color:var(--pine);box-shadow:none}
+.door.pri:hover{background:#eaf5ef}
+.meter b{display:block;font-size:15px}
+.meter .pb{margin:8px 0 4px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fig{padding:11px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.fig b{display:block;font-size:22px;font-weight:700;line-height:1.15}
+.fig small{color:var(--muted);font-size:12.5px}
+.examrow{display:flex;align-items:center;gap:11px;margin-top:14px;padding-top:14px;border-top:1px solid var(--mint2)}
+.examrow b{display:block;font-size:14px}
+.examrow small{color:var(--muted);font-size:12.5px}
+.examrow .ibtn{background:var(--sun);color:#3d2a00}
+
+/* ---------- course tiles and course page ---------- */
+.cc{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--surface);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s,transform .15s}
+.cc:hover{border-color:var(--leaf);box-shadow:var(--sh);transform:translateY(-2px)}
+.cover{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:86px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.cover b{font:800 23px/1 var(--font-display);letter-spacing:.02em}
+.cover small{padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.2);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.ccb{display:flex;flex-direction:column;gap:6px;flex:1;padding:14px}
+.ccb .t{font:700 17px/1.25 var(--font-display)}
+.ccb .d{color:var(--muted);font-size:13.5px}
+.ccb .m{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px;color:var(--muted);font-size:12.5px}
+.fi{display:inline-flex;gap:6px;color:var(--leaf)}
+.ccb .pm{color:var(--muted);font-size:12.5px}
+.ccb .go{display:inline-flex;align-items:center;gap:6px;color:var(--leaf);font-weight:700;font-size:13.5px}
+.filters{display:grid;gap:10px;margin-bottom:16px}
+.xq{max-width:420px}
+.chead{display:flex;gap:20px;align-items:flex-start;margin-bottom:20px}
+.cover.lg{flex:none;width:124px;height:124px;border-radius:22px;align-items:center;justify-content:center}
+.cover.lg b{font-size:27px}
+.chead p{color:var(--ink2);margin:8px 0;max-width:62ch}
+.meta{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.mod{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.modh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--tint)}
+.modh b{font:700 15px/1.3 var(--font-display)}
+.modh small{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.lrow{display:flex;align-items:center;gap:12px;padding:9px 12px 9px 16px;border-top:1px solid var(--line)}
+.lrow:hover{background:#fafcfb}
+.st{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line2);color:#fff}
+.st.done{background:var(--leaf);border-color:var(--leaf)}
+.st.cur{border-color:var(--leaf)}
+.st.cur:after{content:"";width:9px;height:9px;border-radius:50%;background:var(--leaf)}
+.ticks,.ways{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.ticks li,.ways li{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.ticks .i{color:var(--leaf);margin-top:2px}
+.ways li{align-items:center}
+.ways .ibtn{width:34px;height:34px}
+
+/* ---------- lesson: shared ---------- */
+.lesson{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start}
+.lhead{margin-bottom:14px}
+.lhead h1{margin-top:6px}
+.fmt{position:sticky;top:calc(var(--topH) + 8px);z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;margin-bottom:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh)}
+.fmt button{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 6px;border-radius:12px;color:var(--ink2)}
+.fmt b{display:block;font:700 16px/1.1 var(--font-display)}
+.fmt small{display:block;font-size:11.5px;color:var(--muted)}
+.fmt button:hover{background:var(--tint)}
+.fmt button[aria-selected=true]{background:var(--pine);color:#fff}
+.fmt button[aria-selected=true] small{color:#bfe7d5}
+#stage.in{animation:rise .22s ease-out}
+@keyframes rise{from{opacity:.35;transform:translateY(6px)}}
+.rail{position:sticky;top:calc(var(--topH) + 16px);display:grid;gap:14px}
+.lfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.ol{list-style:none;margin:10px 0;padding:0;display:grid;gap:2px}
+.ol button{display:flex;align-items:flex-start;gap:10px;width:100%;padding:8px;border-radius:10px;color:var(--ink2);font-size:13.5px;font-weight:700;line-height:1.35}
+.ol button:hover{background:var(--tint)}
+.ol .dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--pine);font-size:11.5px}
+.ol .seen .dot{background:var(--leaf);color:#fff}
+.ol .on{background:var(--mint);color:var(--pine)}
+.ol .on .dot{background:var(--pine);color:#fff}
+.note{margin-top:8px;padding:10px 12px;border-radius:11px;background:var(--tint);border:1px solid var(--line);font-size:14px;white-space:pre-wrap}
+.note small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+
+/* ---------- Read room: a page ---------- */
+.read{background:var(--surface);border:1px solid var(--line);border-radius:6px 18px 18px 6px;box-shadow:inset 4px 0 0 var(--mint);padding:20px 30px 12px 34px}
+.rtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.tbtn{min-width:36px;height:32px;padding:0 9px;border-radius:9px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line2);font-weight:700;font-size:13px}
+.tbtn:hover{box-shadow:inset 0 0 0 1px var(--leaf)}
+.rs{max-width:68ch;padding:18px 0 6px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--topH) + 84px)}
+.rs:first-of-type{border-top:0}
+.rsh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rsh h2{display:flex;align-items:flex-start;gap:10px;font-size:21px}
+.num{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--mint);color:var(--pine);font:700 13px/1 var(--font-body)}
+.lf{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:var(--tint);box-shadow:inset 0 0 0 1px var(--line);color:var(--leaf);font-size:12.5px;font-weight:700;white-space:nowrap}
+.lf:hover{background:var(--mint)}
+.rs p,.rs li{font:400 var(--fs,18px)/1.75 var(--rf,var(--font-read));color:var(--ink2)}
+.rs p{margin:0 0 14px}
+.rs ul{margin:0 0 14px;padding-left:24px}
+.rs li{margin:4px 0}
+.rs p.ex{padding:12px 16px;border-left:3px solid var(--leaf);border-radius:0 12px 12px 0;background:var(--tint);font-style:italic}
+.rs.now .num{background:var(--pine);color:#fff}
+.rs.now h2{color:var(--leaf)}
+
+/* ---------- Listen room: a player ---------- */
+.night{display:flex;gap:20px;align-items:center;padding:22px;border-radius:22px;color:#fff;background:linear-gradient(150deg,#082f25 0%,var(--pine) 45%,#14664f 100%)}
+.art{flex:none;position:relative;width:136px;height:136px;border-radius:22px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.eq{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:3px;height:16px}
+.eq i{width:3px;height:5px;border-radius:2px;background:#fff}
+body.playing .eq i{animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}
+.eq i:nth-child(3){animation-delay:.45s}
+.eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{50%{height:16px}}
+.ap{flex:1;min-width:0}
+.night .eyebrow{color:#a9dcc6}
+.ap h3{font-size:20px;margin:6px 0 12px;color:#fff}
+.night .hint{color:#c5e6d8}
+.scrubrow{display:flex;align-items:center;gap:10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;min-width:0;height:22px;margin:0;cursor:pointer;accent-color:var(--leaf)}
+.night input[type=range],.vbar input[type=range]{accent-color:#8fe3c0}
+.ctl{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 14px}
+.cbtn{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--pine)}
+.cbtn:hover{background:var(--mint2)}
+.cbtn.big{width:60px;height:60px}
+.cbtn.sm{width:36px;height:36px}
+.night .cbtn,.mini .cbtn,.vbar .cbtn{background:rgba(255,255,255,.14);color:#fff}
+.night .cbtn:hover,.mini .cbtn:hover,.vbar .cbtn:hover{background:rgba(255,255,255,.26)}
+.night .cbtn.big,.mini .cbtn.pp{background:#fff;color:var(--pine)}
+.night .cbtn.big:hover,.mini .cbtn.pp:hover{background:#e6f4ed}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.night .chip,.vbar .chip,.mini .chip{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);color:#fff}
+.night .chip[aria-pressed=true],.vbar .chip[aria-pressed=true]{background:#fff;color:var(--pine);box-shadow:none}
+.trbody{max-height:340px;overflow:auto;margin-top:10px;padding-right:6px}
+.trbody h4{margin:16px 0 4px;font:700 12px/1.4 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--leaf)}
+.trbody h4:first-child{margin-top:0}
+.trbody p{font-size:15.5px;line-height:1.8;color:var(--ink2)}
+.sn{cursor:pointer;padding:1px 2px;border-radius:5px}
+.sn:hover{background:var(--mint)}
+.sn.on{background:var(--mint2);color:var(--pine)}
+
+/* ---------- Watch room: a stage ---------- */
+.video{border-radius:20px;overflow:hidden;background:#07201a;box-shadow:var(--sh)}
+.vframe{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;color:#fff;background:radial-gradient(120% 130% at 0% 0%,#1a6c54 0%,var(--pine) 46%,#062019 100%)}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.5em;padding:6% 29% 13% 6.5%;text-align:left}
+.slide small{font:700 clamp(10px,1.3vw,12px)/1.4 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:#9fdcc2}
+.slide b{font:800 clamp(18px,3.1vw,31px)/1.12 var(--font-display)}
+.sl{display:block;position:relative;padding-left:1.1em;font-size:clamp(12px,1.7vw,16.5px);line-height:1.4;opacity:.45;transition:opacity .2s}
+.sl:before{content:"";position:absolute;left:.15em;top:.55em;width:.38em;height:.38em;border-radius:50%;background:#8fe3c0}
+.sl.on{opacity:1}
+.presenter{position:absolute;right:5%;top:46%;transform:translateY(-50%);width:19%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);font-size:clamp(9px,1.1vw,11.5px)}
+.cap{position:absolute;left:7%;right:7%;bottom:5%;text-align:center}
+.cap span{background:rgba(0,0,0,.74);padding:.2em .55em;border-radius:6px;font-size:clamp(12px,1.65vw,15.5px);line-height:1.7;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cap[hidden]{display:none}
+.vtag{position:absolute;left:14px;top:12px}
+.vplay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,18,13,.38)}
+.vplay i{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--pine);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+body.playing .vplay{display:none}
+.vbar{display:flex;align-items:center;gap:10px;padding:9px 12px;color:#fff}
+.vbar .cbtn{width:38px;height:38px}
+.vt{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- quiz, practice, progress ---------- */
+.qs>.q:first-child{border-top:0;margin-top:8px;padding-top:0}
+.q{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+.qo{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:11px 14px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line2);font-size:14.5px}
+.qo:not(:disabled):hover{box-shadow:inset 0 0 0 1.5px var(--leaf);background:var(--tint)}
+.qo.ok{background:var(--mint);box-shadow:inset 0 0 0 1.5px var(--leaf);color:var(--pine);font-weight:700}
+.qo.no{background:var(--badbg);box-shadow:inset 0 0 0 1.5px #d9897f;color:var(--bad)}
+.qo.dim{opacity:.6}
+.why{margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--tint);font-size:14px}
+.why b{color:var(--leaf)}
+.why.no b{color:var(--bad)}
+.qrun{max-width:720px;margin:0 auto}
+.pset{display:flex;align-items:center;gap:12px}
+.caseprac{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.herofig{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.herofig b{font-size:52px;font-weight:700;line-height:1}
+.herofig span{color:var(--muted)}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kgrid .fig{background:var(--tint)}
+.mlist{display:grid;grid-template-columns:minmax(120px,240px) minmax(80px,1fr) auto auto;gap:14px 16px;align-items:center}
+.mrow{display:contents}
+.nm{font-weight:700}
+.fg{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.split{display:flex;gap:2px;height:8px;margin:14px 0 6px}
+.split i{display:block;min-width:4px;border-radius:99px}
+.srow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.srow i{flex:none;width:10px;height:10px;border-radius:3px}
+.srow .fg{margin-left:auto}
+.s-read{background:var(--s-read)}
+.s-listen{background:var(--s-listen)}
+.s-watch{background:var(--s-watch)}
+
+/* ---------- clinical case practice ---------- */
+.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 18px}
+.steps li{flex:1 1 0;min-width:0}
+.sp{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font-size:13px;font-weight:700}
+.sp .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--pine);font-size:12px}
+.sp .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp.cur{box-shadow:inset 0 0 0 1.5px var(--leaf);background:var(--tint);color:var(--pine)}
+.sp.cur .n{background:var(--pine);color:#fff}
+.sp.done{color:var(--pine)}
+.sp.done .n{background:var(--mint2)}
+button.sp:hover{box-shadow:inset 0 0 0 1.5px var(--leaf)}
+.sp.off{opacity:.45}
+.opt{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 10px;border-radius:15px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .15s,transform .15s}
+.opt:hover{box-shadow:inset 0 0 0 1.5px var(--leaf),var(--sh);transform:translateY(-1px)}
+.opt .ico{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--mint);color:var(--pine);font:800 12.5px/1 var(--font-display)}
+.opt .txt{flex:1;min-width:0}
+.opt b{display:block;font:700 16.5px/1.3 var(--font-display)}
+.opt small{display:block;color:var(--muted);font-size:13.5px}
+.opt.sel{box-shadow:inset 0 0 0 2px var(--leaf);background:var(--tint)}
+.opt.sel .ico{background:var(--pine);color:#fff}
+.opt>.i{color:var(--leaf)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.g2 .opt,.g3 .opt{margin:0}
+.g3 .opt{flex-direction:column;align-items:flex-start;gap:10px}
+.kfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.subh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf);margin:20px 0 10px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow label{font-weight:700}
+.trow small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.tnum{display:flex;align-items:center;gap:6px;flex:none}
+.tnum input{width:60px;text-align:center;padding:8px 4px;border:1px solid var(--line2);border-radius:10px;font-weight:700;background:var(--surface)}
+.tot{display:flex;gap:2px;height:8px;margin:10px 0 8px}
+.tot i{border-radius:99px;min-width:0}
+.t1{background:var(--pine)}.t2{background:var(--leaf)}.t3{background:#9fcfb9}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.phases{display:flex;gap:8px;margin-bottom:12px}
+.phases div{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+.phases .on{background:var(--pine);color:#fff;box-shadow:none}
+.phases .past{background:var(--mint);color:var(--pine);box-shadow:none}
+.ktimer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.clock{font-size:42px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.kbar{flex:1 0 100%;height:8px;border-radius:99px;background:var(--mint);overflow:hidden}
+.kbar i{display:block;height:100%;width:0;background:var(--leaf);transition:width .25s linear}
+.kstage{display:flex;align-items:center;gap:16px;padding:20px;border-radius:18px;color:#fff;background:linear-gradient(150deg,#082f25,var(--pine) 45%,#14664f);margin:12px 0}
+.kstage.vid{flex-direction:column;justify-content:center;min-height:220px;text-align:center}
+.kav{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);font:800 20px/1 var(--font-display)}
+.kstage b{display:block;font-size:17px}
+.kstage small{display:block;opacity:.85}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;padding:12px;border-radius:14px;background:var(--tint);border:1px solid var(--line)}
+.msg{max-width:84%;padding:9px 12px;border-radius:13px;background:var(--surface);border:1px solid var(--line)}
+.msg small{display:block;font-size:11.5px;font-weight:700;color:var(--leaf)}
+.msg.me{align-self:flex-end;background:var(--pine);border-color:var(--pine);color:#fff}
+.msg.me small{color:#bfe7d5}
+.sayrow{display:flex;gap:8px;margin-top:10px}
+.sayrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line2);border-radius:11px;background:var(--surface)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chk input{flex:none;width:18px;height:18px;margin:3px 0 0;accent-color:var(--leaf)}
+.qtabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.qtabs .chip:disabled{opacity:.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quote{padding:12px 14px;border-left:3px solid var(--leaf);border-radius:0 12px 12px 0;background:var(--tint);margin:6px 0 10px}
+.pre{white-space:pre-wrap}
+.kcase p{margin:0 0 10px}
+.kcase ul,.kcase ol{margin:0 0 10px;padding-left:20px}
+.kcase .panel>:last-child{margin-bottom:0}
+@media(max-width:759px){
+  .g2,.g3,.two{grid-template-columns:1fr}
+  .g3 .opt{flex-direction:row;align-items:center}
+  .steps li{flex:0 0 auto}
+  .steps li.at{flex:1 1 0}
+  .sp .lbl{display:none}
+  .sp.cur .lbl{display:block}
+  .kfoot .btn{flex:1 1 100%}
+  .clock{font-size:36px}
+}
+
+/* ---------- mini player and toast ---------- */
+#mini:empty{display:none}
+.mini{position:fixed;left:calc(var(--side) + 20px);right:20px;bottom:16px;z-index:7;max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(120deg,#082f25,var(--pine) 60%,#14664f);box-shadow:0 18px 44px -14px rgba(8,36,28,.7)}
+.mbar{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.18)}
+.mbar i{display:block;width:0;height:100%;background:#8fe3c0}
+.mini .mart{width:42px;height:42px}
+.mtxt{flex:1;min-width:0}
+.mtxt b,.mtxt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtxt b{font-size:14px}
+.mtxt small{font-size:12px;opacity:.82}
+.mini .cbtn.x{background:transparent}
+#toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:9;width:fit-content;max-width:560px;margin:0 auto;transform:translateY(20px);padding:11px 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:none}
+body.hasmini #toast{bottom:100px}
+
+/* ---------- responsive ---------- */
+@media(max-width:1099px){
+  :root{--side:204px}
+  .cols,.lesson{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static}
+  .top{padding:10px 20px}
+  .search{display:none}
+  .page{padding:22px 20px 44px}
+}
+@media(max-width:759px){
+  :root{--topH:54px}
+  .app{display:block}
+  .side{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;font-size:11px;font-weight:700;color:var(--muted)}
+  .tabs button[aria-current=page]{color:var(--leaf)}
+  .top{padding:8px 14px;gap:10px}
+  .mlogo{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--pine),#2a9070)}
+  /* phone breadcrumb: a back link to the level above, then the current page */
+  #bc{overflow:hidden}
+  .bc{min-width:0}
+  .bc li{display:none;min-width:0}
+  .bc li:nth-last-child(-n+2){display:flex}
+  .bc li:nth-last-child(2){flex:none}
+  .bc li:nth-last-child(2):before{display:none}
+  .bc li:nth-last-child(2) button:before{content:"";flex:none;width:7px;height:7px;margin:0 1px 0 3px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+  .bc .here{display:block;overflow:hidden;text-overflow:ellipsis}
+  .bc .here .i{display:inline-block;vertical-align:-2px;margin-right:6px}
+  .streak .lg{display:none}
+  .page{padding:16px 16px 96px}
+  body.hasmini .page{padding-bottom:170px}
+  .mini{left:10px;right:10px;bottom:72px}
+  .mini .hidem{display:none}
+  #toast{bottom:78px}
+  body.hasmini #toast{bottom:150px}
+  .hero{padding:20px 18px}
+  .door{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}
+  .chead{flex-direction:column;gap:14px}
+  .cover.lg{width:84px;height:84px}
+  .cover.lg b{font-size:20px}
+  .night{flex-direction:column;align-items:stretch;padding:18px}
+  .art{width:100%;height:112px}
+  .read{padding:16px 18px 8px 22px}
+  .rsh{flex-direction:column;gap:8px}
+  .slide{padding-right:27%}
+  .slide .sl{display:none}
+  .kgrid{grid-template-columns:1fr}
+  .mlist{display:block}
+  .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .mrow:first-child{border-top:0;padding-top:0}
+  .mrow .pb{grid-column:1/-1;order:3}
+  .mrow .act{grid-column:1/-1;order:4;justify-self:start}
+  .lfoot .grow{flex-basis:100%;height:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <div class="main">
+    <header class="top">
+      <button class="mlogo" data-go="home" aria-label="Home"></button>
+      <nav id="bc" aria-label="Breadcrumb"></nav>
+      <form class="search sbox" id="search" role="search">
+        <label class="vh" for="q">Search courses and lessons</label>
+        <input id="q" type="search" placeholder="Search courses and lessons" autocomplete="off">
+      </form>
+      <span class="streak" id="streak" title="Study streak (demo)"></span>
+      <button class="avatar" data-go="account" aria-label="Account">AR</button>
+    </header>
+    <main class="page" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<nav class="tabs" id="tabs" aria-label="Main menu"></nav>
+<div id="mini"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= helpers ================= */
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+ courses:'<path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+ listen:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+ practice:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/>',
+ notes:'<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>',
+ progress:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
+ read:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/>',
+ watch:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9v6l5-3z" fill="currentColor" stroke="none"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>',
+ search:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
+ flame:'<path d="M8.500 14.500A2.500 2.500 0 0 0 11 12c0-1.380-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.500 2 4.900 4 6.500 2 1.600 3 3.500 3 5.500a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.500 2.500 0 0 0 2.500 2.500z"/>',
+ play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+ back15:'<path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500"/><path d="M4.500 4.500v4h4"/><text x="12" y="15" text-anchor="middle" font-size="7" font-weight="700" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">15</text>',
+ fwd15:'<path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500"/><path d="M19.500 4.500v4h-4"/><text x="12" y="15" text-anchor="middle" font-size="7" font-weight="700" font-family="system-ui,sans-serif" fill="currentColor" stroke="none">15</text>',
+ skipb:'<path d="M18 6l-8 6 8 6z" fill="currentColor" stroke="none"/><path d="M7 6v12" stroke-width="2.400"/>',
+ skipf:'<path d="M6 6l8 6-8 6z" fill="currentColor" stroke="none"/><path d="M17 6v12" stroke-width="2.400"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',
+ check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500"/><path d="M22 9v6"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ award:'<circle cx="12" cy="9" r="5.500"/><path d="M8.500 13.500L7 21l5-2.500L17 21l-1.500-7.500"/>'
+};
+const ic=(n,s=20)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]||''}</svg>`;
+const DAY=864e5;
+function fmtDate(t){return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function mmss(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+/* whole-number percentages that always add up to 100 */
+function pcts(v){const tot=v.reduce((a,b)=>a+b,0);if(!tot)return v.map(()=>0);
+  const raw=v.map(x=>100*x/tot),fl=raw.map(Math.floor);let rem=100-fl.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rem>0){fl[i]++;rem--}});return fl}
+let toastT=0;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3400)}
+
+/* ================= sample content (illustrative, shortened for the prototype) ================= */
+const CATS={eng:'English language',med:'Medical exams',nur:'Nursing and midwifery',car:'Career and general'};
+const FM=[{id:'read',verb:'Read',sub:'as text'},{id:'listen',verb:'Listen',sub:'on the go'},{id:'watch',verb:'Watch',sub:'the video'}];
+const full=(id,title,secs,quiz)=>({id,title,secs,quiz});
+const lite=(id,title,sum,pts,tip)=>({id,title,secs:[{h:'Overview',p:[sum]},{h:'Key points',pts},{h:'Try this',p:[tip]}]});
+const COURSES=[
+{id:'oet',mono:'OET',title:'OET Medicine',cat:'eng',c1:'#0c6b63',c2:'#1aa392',
+ blurb:'Prepare for all four OET sub-tests with lessons built around real clinical communication.',
+ learn:['How each sub-test works and how it is scored','Writing a clear referral letter from case notes','Structuring a patient role-play under time pressure'],
+ mods:[
+  {t:'Getting started',ls:[
+   full('oet-1','How the OET works',[
+    {h:'What the OET is',p:["The Occupational English Test checks the English you need to work safely in healthcare. Every task is set in a clinical context, so you practise language you will use with patients and colleagues.","There are versions for twelve healthcare professions. This course follows the Medicine version."]},
+    {h:'The four sub-tests',p:["Listening and Reading are the same for every profession. Writing and Speaking use scenarios from your own profession."],pts:["Listening: about 40 minutes, in three parts","Reading: 60 minutes, in three parts","Writing: 45 minutes, one letter based on case notes","Speaking: about 20 minutes, two role-plays"]},
+    {h:'How it is scored',p:["Each sub-test is reported on a scale from 0 to 500, with a letter grade from A to E. You receive a separate result for each sub-test.","The grade you need is set by the organisation you are applying to. Check its current requirement before you book."]},
+    {h:'How to use this course',p:["Work through one skill at a time. Every lesson can be read, listened to or watched, and your place is kept when you switch."]}],
+   [{q:'Which two sub-tests are specific to your profession?',o:['Listening and Reading','Writing and Speaking','Reading and Writing','Listening and Speaking'],a:1,why:'Listening and Reading are common to all professions. Writing and Speaking use scenarios from your own profession.'},
+    {q:'How long is the Writing sub-test?',o:['30 minutes','45 minutes','60 minutes','90 minutes'],a:1,why:'It lasts 45 minutes: 5 minutes of reading time, then 40 minutes of writing.'}])]},
+  {t:'Listening',ls:[
+   lite('oet-2','Listening Part A: consultation notes',"In Part A you hear two recorded consultations between a health professional and a patient. You complete the professional's notes as you listen.",["Use the reading time to predict the kind of word that fits each gap","Write the words you hear. You do not need to rephrase them","Keep moving. If you miss a gap, go to the next one","Check the spelling of common medical words at the end"],"Listen to one recorded consultation a day and write notes under three headings: presenting complaint, history and plan."),
+   lite('oet-3','Listening Parts B and C: workplace extracts and talks',"Part B has six short workplace extracts, such as handovers and team briefings, each with one multiple-choice question. Part C has two longer recordings, such as a presentation or an interview, each with six questions.",["Read the question before the recording starts and decide what you are listening for","In Part B, focus on the purpose or main point of the exchange","In Part C, follow the speaker's opinion and attitude as well as the facts","Wrong options often repeat words from the recording, so listen for meaning"],"After each practice question, explain aloud why each wrong option is wrong.")]},
+  {t:'Reading',ls:[
+   lite('oet-4','Reading Part A: fast reading under time pressure',"Part A gives you four short texts on one topic and 20 questions to answer in 15 minutes. It tests how quickly you can find specific information.",["Skim the four texts first to see what each one contains","Match each question to the right text before you read in detail","Copy words exactly, because spelling counts","Do not spend more than a minute on one question"],"Time yourself. Aim to finish with two minutes left for checking."),
+   lite('oet-5','Reading Parts B and C: detail and opinion',"Part B has six short workplace texts, such as policies and emails, each with one question. Part C has two longer articles with eight questions each. You have 45 minutes for both parts.",["In Part B, find the main point or purpose of each text","In Part C, read the question stem, then find the matching paragraph","Look for the writer's attitude as well as the facts","Leave enough time for both Part C texts"],"Practise with healthcare journal articles. Summarise each paragraph in one line.")]},
+  {t:'Writing',ls:[
+   full('oet-6','Structure of a referral letter',[
+    {h:'Start with the purpose',p:["The reader should know why you are writing by the end of the first paragraph. Say who the patient is and what you are asking the reader to do.","> I am writing to refer Mr Ahmed, a 58-year-old man with newly diagnosed type 2 diabetes, for dietary assessment and advice."]},
+    {h:'Order the body by relevance',p:["Do not copy the case notes in the order they appear. Group the information the reader needs for this task."],pts:["The current problem and your findings","Relevant medical and social history","Medication and treatment so far"]},
+    {h:'Close with a clear request',p:["End by repeating what you would like the reader to do, and offer to provide more information. Keep the closing short and professional."]},
+    {h:'Common mistakes',pts:["Including case notes the reader does not need","Leaving the purpose until the final paragraph","Writing in note form instead of full sentences","Going far beyond the suggested length of about 180 to 200 words"]}],
+   [{q:'Where should the purpose of the letter appear?',o:['In the final paragraph','In the opening paragraph','In the middle of the letter','Only in the subject line'],a:1,why:'The reader should know why you are writing by the end of the first paragraph.'},
+    {q:'How should you order the body of the letter?',o:['In the same order as the case notes','By date, oldest first','By what the reader most needs to know','Alphabetically by problem'],a:2,why:'Group and order the information by relevance to the reader and the task, not by the order of the notes.'}]),
+   lite('oet-7','Selecting relevant case notes',"The case notes contain more information than the letter needs. Your mark depends on choosing what matters to this reader for this task.",["Read the task first: who is the reader and what must they do?","Mark each note as essential, useful or not needed","Leave out old or resolved problems unless they affect current care","Turn note form into full sentences"],"Take one set of case notes and write the letter twice, for two different readers. Compare what changed.")]},
+  {t:'Speaking',ls:[
+   full('oet-8','Role-play structure and timing',[
+    {h:'What happens in the Speaking sub-test',p:["You complete two role-plays with an interlocutor, who plays a patient, relative or carer. Before each one you have about three minutes to read your role card and prepare. Each role-play lasts about five minutes.","A short warm-up conversation comes first. It is not assessed."]},
+    {h:'Use your preparation time',pts:["Read the setting and the patient's situation","Underline each task on the card","Plan your opening sentence","Note any terms you will need to explain in plain language"]},
+    {h:'A simple structure',pts:["Open: greet the patient, introduce yourself and find out why they have come","Explore: ask open questions and listen","Explain: give information in short, clear steps","Close: check understanding and agree what happens next"]},
+    {h:'Keep a steady pace',p:["You are assessed on how you communicate, not on your medical knowledge. A calm pace and clear explanations score better than rushing to cover every task."]}],
+   [{q:'How many role-plays are there in the Speaking sub-test?',o:['One','Two','Three','Four'],a:1,why:'You complete two role-plays, each lasting about five minutes.'},
+    {q:'What is the Speaking sub-test mainly assessing?',o:['Your medical knowledge','How you communicate in English','Your typing speed','Your knowledge of UK law'],a:1,why:'It assesses how you communicate, not your clinical knowledge.'}]),
+   lite('oet-9','Showing empathy and checking understanding',"Part of your Speaking result comes from how you build the relationship with the patient and how well you give information.",["Acknowledge feelings before giving facts","Use short sentences and everyday words","Pause and ask what the patient has understood","Invite questions before you close"],"Record yourself explaining a common condition in one minute. Listen for jargon.")]}
+ ]},
+{id:'ielts',mono:'IELTS',title:'IELTS Academic',cat:'eng',c1:'#33419e',c2:'#5b6bd0',
+ blurb:'Build the skills and exam technique for IELTS Academic, one test at a time.',
+ learn:['How band scores are calculated','Fast reading and listening techniques','Planning and writing Task 1 and Task 2'],
+ mods:[
+  {t:'Getting started',ls:[
+   full('ie-1','How IELTS Academic is scored',[
+    {h:'Four tests, one overall band',p:["IELTS Academic has four tests: Listening, Reading, Writing and Speaking. Each one receives a band score from 0 to 9. Your overall band is the average of the four, rounded to the nearest half band."]},
+    {h:'Listening and Reading',p:["Each test has 40 questions, and each correct answer is worth one mark. Your mark out of 40 is converted to a band score."],pts:["Listening: about 30 minutes of recordings, in four parts","Reading: 60 minutes, three long texts"]},
+    {h:'Writing and Speaking',p:["Examiners mark these against published band descriptors. Writing has two tasks in 60 minutes, and Task 2 counts for more than Task 1. Speaking is an interview with an examiner lasting 11 to 14 minutes, in three parts."]},
+    {h:'What this means for your study plan',p:["Because the overall band is an average, one weak skill pulls the result down. Find your lowest skill early and give it the most time.","Many organisations also set a minimum for each skill. Check the requirement you need to meet."]}],
+   [{q:'How is the overall band calculated?',o:['It is the lowest of the four scores','It is the average of the four, rounded to the nearest half band','Only Listening and Reading count','It is the highest of the four scores'],a:1,why:'The overall band is the average of the four test scores, rounded to the nearest half band.'},
+    {q:'Which Writing task carries more weight?',o:['Task 1','Task 2','They count equally','It depends on the test centre'],a:1,why:'Task 2 counts for more than Task 1, so leave enough time for it.'}])]},
+  {t:'Listening',ls:[
+   lite('ie-2','Predicting answers before you listen',"You hear each IELTS Listening recording once only. Using the time before it starts to predict answers makes the right words easier to catch.",["Read the questions and underline the key words","Decide what type of answer is needed: a number, a name or a place","Check the word limit for each answer","Listen for paraphrase. The recording rarely uses the exact words in the question"],"Before any practice recording, write your guesses in pencil, then check how close you were.")]},
+  {t:'Reading',ls:[
+   lite('ie-3','Skimming and scanning',"You have 60 minutes for three long texts and 40 questions. You cannot read every word carefully, so you need two fast reading techniques.",["Skim: read titles, first sentences and last sentences to get the main idea","Scan: move your eyes quickly to find names, dates and numbers","Read in detail only around the part that answers the question","Spend about 20 minutes on each text"],"Practise on a news article. Take one minute to skim, then write the main idea in one sentence."),
+   lite('ie-4','True, False, Not Given questions',"These questions ask whether a statement agrees with the text, contradicts it, or is not mentioned at all.",["True: the text says the same thing","False: the text says the opposite","Not Given: the text does not give enough information to decide","Answer from the text only, not from what you already know"],"For each practice question, mark the sentence in the text that proves your answer. If you cannot find one, consider Not Given.")]},
+  {t:'Writing',ls:[
+   lite('ie-5','Task 1: describing a chart',"Academic Task 1 asks you to describe visual information, such as a graph, table or diagram, in at least 150 words. Allow about 20 minutes.",["Introduce the chart in your own words","Write an overview of the main trends or features","Support the overview with selected figures","Describe what you see. Do not give opinions or reasons"],"Look at a chart for one minute and say the two main trends aloud before you write."),
+   full('ie-6','Task 2: planning an essay in five minutes',[
+    {h:'Why planning matters',p:["Task 2 asks for an essay of at least 250 words, and you should allow about 40 minutes for it. Five minutes of planning saves time, because you will not stop in the middle of a paragraph to think of ideas."]},
+    {h:'Step 1: read the question twice',p:["Underline the topic and the instruction words. Decide what type of question it is: opinion, discussion, problem and solution, or advantages and disadvantages."]},
+    {h:'Step 2: choose your position and two main ideas',p:["Write your answer to the question in one sentence. Then note two main ideas that support it, each with an example or a reason."]},
+    {h:'Step 3: map four paragraphs',pts:["Introduction: restate the question and give your position","Body 1: first idea with support","Body 2: second idea with support","Conclusion: summarise and repeat your position"]},
+    {h:'Keep the plan short',p:["Write the plan as notes, not sentences. If an idea does not answer the question directly, leave it out."]}],
+   [{q:'What is the minimum length for Task 2?',o:['150 words','200 words','250 words','300 words'],a:2,why:'Task 2 asks for at least 250 words. Task 1 asks for at least 150.'},
+    {q:'What should your plan contain?',o:['A full first draft','Your position and two supported main ideas','A list of difficult vocabulary','Only the conclusion'],a:1,why:'A short plan with your position and two supported ideas keeps the essay focused on the question.'}])]},
+  {t:'Speaking',ls:[
+   lite('ie-7','Speaking Part 2: the long turn',"In Part 2 you receive a task card with a topic. You have one minute to prepare and then speak for one to two minutes.",["Use the preparation minute to note a few key words for each point on the card","Start by naming the topic clearly","Add detail: when, where, who and why","Keep talking until the examiner stops you"],"Practise with a timer every day for a week: one minute to prepare, two minutes to speak.")]}
+ ]},
+{id:'msra',mono:'MSRA',title:'MSRA',cat:'med',c1:'#0e4f3e',c2:'#2a9070',
+ blurb:'Understand both MSRA papers and build a revision plan that covers every topic.',
+ learn:['How the two papers work','A method for ranking questions','Single best answer technique and topic planning'],
+ mods:[
+  {t:'Getting started',ls:[
+   full('ms-1','How the MSRA works',[
+    {h:'What the MSRA is',p:["The Multi-Specialty Recruitment Assessment is a computer-based assessment. It is used in recruitment to several UK specialty training programmes, including general practice."]},
+    {h:'The two papers',p:["The assessment has two papers. Professional Dilemmas presents workplace situations and asks you to judge the appropriate response. Clinical Problem Solving tests how you apply clinical knowledge to patient scenarios."],pts:["Professional Dilemmas: ranking and multiple-choice questions","Clinical Problem Solving: extended matching and single best answer questions"]},
+    {h:'What the papers are testing',p:["Professional Dilemmas is about judgement, not clinical knowledge. Its scenarios are set in the context of the Foundation Programme. Clinical Problem Solving covers a broad range of clinical topics."]},
+    {h:'How to use this course',p:["Start with the Professional Dilemmas lessons to learn the question formats. Then build a topic-by-topic plan for Clinical Problem Solving.","Check the official applicant guidance for the current timings and number of questions."]}],
+   [{q:'Which paper tests professional judgement rather than clinical knowledge?',o:['Clinical Problem Solving','Professional Dilemmas','Both equally','Neither'],a:1,why:'Professional Dilemmas is about judgement in workplace situations. Clinical Problem Solving tests applied clinical knowledge.'},
+    {q:'Which question types appear in Clinical Problem Solving?',o:['Essays','Ranking questions only','Extended matching and single best answer','Short written answers'],a:2,why:'Clinical Problem Solving uses extended matching and single best answer questions.'}])]},
+  {t:'Professional Dilemmas',ls:[
+   full('ms-2','Approaching ranking questions',[
+    {h:'What a ranking question asks',p:["You read a short scenario and a list of possible actions. Your task is to put the actions in order, from the most appropriate to the least appropriate, for the doctor in the scenario."]},
+    {h:'Judge each option on its own',p:["Read every option as a separate response to the situation. Do not treat the options as steps in a sequence. Ask yourself: if this were the only thing I did, how appropriate would it be?"]},
+    {h:'A working order of priorities',pts:["Patient safety comes first","Be honest and open with patients and colleagues","Work within your competence and ask for senior help when you need it","Raise a problem directly with the person involved where that is safe"]},
+    {h:'Marks for near misses',p:["You score marks for placing an option close to its correct position, so a sensible attempt at every question is worth making. Do not leave a question blank."]}],
+   [{q:'How should you treat each option in a ranking question?',o:['As steps in a sequence','As a separate response, judged on its own','As equally correct','As options to combine'],a:1,why:'Judge each option independently. Ask how appropriate it would be if it were the only thing you did.'},
+    {q:'What usually comes first when you prioritise?',o:['Avoiding conflict with colleagues','Finishing your shift on time','Patient safety','Protecting your own reputation'],a:2,why:'Patient safety takes priority over the other considerations.'}]),
+   lite('ms-3','Common themes: honesty, safety and teamwork',"Professional Dilemmas scenarios return to a small number of themes from everyday practice.",["Protecting patient safety","Being honest when something goes wrong","Working with and supporting colleagues","Knowing the limits of your competence","Managing pressure and workload"],"Read a section of Good medical practice each week and note one example from your own work.")]},
+  {t:'Clinical Problem Solving',ls:[
+   lite('ms-4','Single best answer technique',"In a single best answer question, several options may be reasonable, but one fits the scenario best.",["Read the last line first to see what is being asked","Pick out the age, the timing and the key findings","Think of your answer before you read the options","Eliminate options that do not fit the key findings"],"After each practice block, review the questions you got right as well as the ones you got wrong, and check your reasoning."),
+   lite('ms-5','Building a revision plan by topic',"Clinical Problem Solving covers a wide range of clinical topics. A plan by topic stops you spending all your time on favourite subjects.",["List the topic areas from the official guidance","Rate each topic as strong, average or weak","Give weak topics more sessions, spread across several weeks","Mix timed questions with reading"],"Plan one week now. Choose three topics and book a timed practice block for each.")]}
+ ]},
+{id:'plab2',mono:'PLAB',title:'PLAB Part 2',cat:'med',c1:'#0a5f7d',c2:'#2596be',
+ blurb:'Consultation skills for the PLAB 2 clinical examination, with clinical case practice alongside.',
+ learn:['Structuring an eight-minute consultation','Exploring ideas, concerns and expectations','Safety-netting clearly'],
+ mods:[{t:'Consultation skills',ls:[
+   lite('pl-1','Structure of an eight-minute consultation',"Each PLAB 2 scenario gives you eight minutes with a simulated patient. A clear structure helps you cover the history, the explanation and the plan without rushing.",["Open: introduce yourself and confirm who the patient is","Gather: take a focused history and ask about the patient's concerns","Explain: say what you think is happening, in plain language","Plan: agree next steps, follow-up and safety advice"],"Run a mock consultation with a timer set to eight minutes. Note where you were at four minutes."),
+   lite('pl-2','Exploring ideas, concerns and expectations',"Asking what the patient thinks, fears and hopes for often reveals the real reason they came.",["Ideas: what do they think is going on?","Concerns: what worries them most?","Expectations: what were they hoping for today?","Acknowledge each answer and use it in your plan"],"Write three ways of asking each question in your own words."),
+   lite('pl-3','Safety-netting',"Safety-netting tells the patient what to expect, which symptoms mean they should seek help, and how to do it.",["Say what you expect to happen and when","Name the specific warning symptoms","Say who to contact and how quickly","Check the patient can repeat the plan"],"Take three common conditions and write a two-sentence safety-net for each.")]}]},
+{id:'sca',mono:'SCA',title:'MRCGP SCA',cat:'med',c1:'#5f37a6',c2:'#8d63d2',
+ blurb:'Consulting skills for the Simulated Consultation Assessment.',
+ learn:['What the three marking areas mean','Managing time in a 12-minute consultation','Explaining a diagnosis in plain language'],
+ mods:[{t:'Consulting skills',ls:[
+   lite('sc-1','What the SCA assesses',"The Simulated Consultation Assessment tests how you consult. You complete 12 consultations of 12 minutes each, by video or telephone.",["Data gathering and diagnosis","Clinical management and medical complexity","Relating to others"],"After each practice case, score yourself in the three areas and write one thing to change."),
+   lite('sc-2','Managing the 12-minute consultation',"Twelve minutes passes quickly. Many candidates spend too long gathering information and run out of time for management.",["Aim to reach your explanation by about the halfway point","Explore the patient's ideas, concerns and expectations early","Share the options and agree the plan together","Leave a minute for follow-up and safety-netting"],"Record a practice consultation and mark the time when you began to explain the diagnosis."),
+   lite('sc-3','Explaining a diagnosis in plain language',"A good explanation is short, uses everyday words and links to what the patient told you.",["Find out what the patient already knows","Name the condition and say what it means in one or two sentences","Link it to the patient's own symptoms","Check understanding and invite questions"],"Explain three common diagnoses to a friend who is not medical. Ask them to repeat it back.")]}]},
+{id:'nmc',mono:'OSCE',title:'NMC OSCE: Adult Nursing',cat:'nur',c1:'#9c2a5e',c2:'#cf5a8c',
+ blurb:'Station-by-station preparation for the NMC OSCE.',
+ learn:['How the stations fit together','Avoiding common errors in skills stations','Answering the written stations'],
+ mods:[{t:'The OSCE stations',ls:[
+   lite('nm-1','Assessment, planning, implementation and evaluation',"The NMC OSCE is made up of timed stations that test nursing practice in realistic scenarios. Four of them follow one patient through assessment, planning, implementation and evaluation.",["Assessment: gather information and take observations","Planning: write a care plan for the main problems","Implementation: give care safely, such as administering medicines","Evaluation: hand over and document"],"Practise one scenario from start to finish, speaking your actions aloud."),
+   lite('nm-2','Clinical skills stations: avoiding common errors',"Skills stations test one procedure at a time. Most lost marks come from missed safety steps, not from the skill itself.",["Clean your hands at the right moments","Check the patient's identity and gain consent","Explain what you are doing as you go","Dispose of equipment safely and document"],"Write the steps of one skill from memory, then compare them with your checklist."),
+   lite('nm-3','Professional values and evidence-based practice',"Two written stations cover professional values and evidence-based practice.",["Link your answer to the NMC Code","State what you would do and why","For evidence questions, summarise the finding and how it applies to care","Write clearly and keep to the point"],"Read one short research summary a week and write two sentences on what it means for practice.")]}]},
+{id:'interview',mono:'JOBS',title:'NHS Interview Skills',cat:'car',c1:'#96510a',c2:'#cf8a22',
+ blurb:'Prepare clear, structured answers for NHS job interviews.',
+ learn:['Structuring answers with STAR','Answering clinical governance questions','Preparing examples from your own work'],
+ mods:[{t:'Interview technique',ls:[
+   lite('in-1','Structuring answers with STAR',"STAR gives your interview answers a clear shape: Situation, Task, Action and Result.",["Situation: set the scene in one or two sentences","Task: say what you needed to achieve","Action: describe what you did, in the first person","Result: give the outcome and what you learned"],"Prepare three STAR examples: teamwork, a mistake you learned from, and working under pressure."),
+   lite('in-2','Common clinical governance questions',"Interviewers often ask about audit, patient safety and learning from incidents. They want to see that you understand how quality is maintained.",["Audit: measuring practice against a standard and closing the loop","Incident reporting: what you report and why","Duty of candour: being open when things go wrong","Teaching and continuing professional development"],"Describe an audit or quality project you took part in. Use two minutes and the STAR structure.")]}]},
+{id:'nhs',mono:'NHS',title:'Working in the NHS',cat:'car',c1:'#1d5596',c2:'#4388d2',
+ blurb:'A practical introduction to NHS teams and professional standards for new starters.',
+ learn:['Who does what in a clinical team','How handover works','Professional standards in daily work'],
+ mods:[{t:'Starting work',ls:[
+   lite('nh-1','How NHS teams are organised',"Knowing who does what helps you ask the right person for help from your first day.",["The multidisciplinary team: doctors, nurses, pharmacists, therapists and others","Grades of doctor and lines of supervision","Handover: when it happens and what to include","Who to contact out of hours"],"On your next shift, write down the names and roles of five people you worked with."),
+   lite('nh-2','Professional standards in daily work',"The GMC's Good medical practice sets out the standards expected of every doctor in the UK. This lesson links those standards to everyday situations.",["Put the care of patients first","Keep your knowledge and skills up to date","Communicate clearly and treat people with respect","Be honest and act with integrity"],"Choose one standard and write an example of how you met it this month.")]}]}
+];
+const MOCKS=[['OET Medicine','Writing mock with tutor feedback','Write a referral letter under exam timing and receive marked feedback.'],['IELTS Academic','Full mock test','All four tests in one sitting, with a band estimate.'],['MSRA','Timed practice paper','A timed paper in exam conditions, with a breakdown by topic.']];
+const SLEEP=[['off','Off'],['15','15 min'],['30','30 min'],['end','End of lesson']];
+const SLEEPL={off:'off','15':'15 min','30':'30 min',end:'end of lesson'};
+const SOON={offline:'Offline downloads are not available in this prototype.',mock:'Mock booking is not connected in this prototype.',cert:'Certificates are not available in this prototype.'};
+
+/* index lessons; split each one into sentences so that Read, Listen and Watch share one timeline */
+const LS={};
+const split=t=>(t.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
+function prep(l){let at=0,words=0;l._s=[];l._ss=[];
+  l.secs.forEach((s,si)=>{l._ss.push(l._s.length);
+    const parts=[s.h+'.'];(s.p||[]).forEach(p=>parts.push(...split(p.replace(/^> /,''))));(s.pts||[]).forEach(x=>parts.push(/[.!?]$/.test(x)?x:x+'.'));
+    parts.forEach((t,k)=>{const w=t.split(/\s+/).length;words+=w;const d=Math.max(1.4,w/2.4)+.35;l._s.push({s:si,k,t,at,d});at+=d})});
+  l._t=at;l.words=words;l.mins=Math.max(1,Math.round(at/60))}
+COURSES.forEach(c=>{c.all=[];c.mods.forEach((m,mi)=>m.ls.forEach(l=>{l.c=c.id;l.m=mi;l.n=c.all.length;c.all.push(l);LS[l.id]=l;prep(l)}))});
+const CO=id=>id==='cases'?CASEC:COURSES.find(c=>c.id===id);
+
+/* ================= state ================= */
+const KEY='gce.hub.v1';
+function seed(){const n=Date.now();return {pref:'read',fs:18,rf:'serif',rate:1,autoplay:true,cc:true,sleep:'off',enrolled:['oet','ielts','msra'],last:'oet-6',queue:['oet-7','oet-8','oet-9'],
+  prog:{'oet-1':{done:1,at:n-3*DAY,by:'read'},'oet-2':{done:1,at:n-2*DAY,by:'listen'},'oet-3':{done:1,at:n-DAY,by:'listen'},'oet-6':{si:LS['oet-6']._ss[1],sec:1,max:1,t:n-36e5},'ie-1':{done:1,at:n-9*DAY,by:'watch'}},
+  notes:[{lesson:'oet-1',text:'Check which grade my regulator needs before I book the test.',when:fmtDate(n-3*DAY)}]}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.enrolled)&&j.prog)return Object.assign(seed(),j)}catch(e){}return seed()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const D={draft:'',lid:null,quiz:{},run:null,jump:0,anim:false};
+let R={view:'home'};
+const pg=id=>S.prog[id]||(S.prog[id]={});
+const done=id=>!!(S.prog[id]&&S.prog[id].done);
+const cdone=c=>c.all.filter(l=>done(l.id)).length;
+const cpct=c=>Math.round(100*cdone(c)/c.all.length);
+const firstOpen=c=>c.all.find(l=>!done(l.id))||c.all[0];
+const qcount=c=>c.all.reduce((a,l)=>a+(l.quiz?l.quiz.length:0),0);
+function heroLesson(){let l=LS[S.last]||firstOpen(CO(S.enrolled[0]||'oet'));if(done(l.id)){const n=firstOpen(CO(l.c));if(!done(n.id))l=n}return l}
+function upNext(){const q=S.queue.map(id=>LS[id]).filter(Boolean);if(q.length)return q;return S.enrolled.map(id=>firstOpen(CO(id))).filter(l=>!done(l.id))}
+function queueFrom(id){const l=LS[id];if(l.c==='cases'){S.queue=[];save();return}S.queue=CO(l.c).all.slice(l.n+1).filter(x=>!done(x.id)).map(x=>x.id);save()}
+function markDone(id,by){const g=pg(id);if(!g.done){g.done=1;g.at=Date.now();g.by=by}save()}
+function curSec(id){return P.id===id?LS[id]._s[P.i].s:(pg(id).sec||0)}
+
+/* ================= player: one timeline for Listen and Watch ================= */
+const canSpeak='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+if(canSpeak){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+const hush=()=>{if(canSpeak)try{speechSynthesis.cancel()}catch(e){}};
+const P={id:null,i:0,pos:0,playing:false,ended:false,tok:0,t0:0,started:false,silent:false,dead:false,okOnce:false,timer:0,drag:false,sleepAt:0,u:null};
+function pHalt(){P.playing=false;P.tok++;hush();clearInterval(P.timer);P.timer=0}
+function pLoad(id,sec){pHalt();P.ended=false;P.id=id;const l=LS[id],g=pg(id);
+  P.i=sec!=null?l._ss[sec]:Math.min(g.si||0,l._s.length-1);
+  const s=l._s[P.i];P.pos=s.at;g.si=P.i;g.sec=s.s;g.max=Math.max(g.max||0,s.s)}
+function speakCur(){const tok=++P.tok,s=LS[P.id]._s[P.i];P.t0=performance.now();P.started=false;
+  if(!canSpeak||P.silent)return;hush();
+  setTimeout(()=>{if(tok!==P.tok||!P.playing)return;
+    try{const u=new SpeechSynthesisUtterance(s.t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=S.rate;
+      u.onstart=()=>{if(tok===P.tok){P.started=true;P.okOnce=true;P.t0=performance.now()}};
+      u.onend=()=>{if(tok===P.tok&&P.playing)pNext()};
+      P.u=u;speechSynthesis.speak(u)}catch(e){P.silent=true}},70)}
+function tick(){if(!P.playing||!P.id)return;
+  const s=LS[P.id]._s[P.i],ms=performance.now()-P.t0,el=ms/1000*S.rate;
+  if(canSpeak&&!P.silent){
+    if(!P.started){if(ms>4000){P.silent=true;if(!P.okOnce)P.dead=true;hush();P.t0=performance.now();sync('state');toast('Audio is not available in this browser, so the lesson plays as a silent preview.')}}
+    else{P.pos=s.at+Math.min(el,s.d*.97);if(el>s.d*2.5+3){pNext();return}}
+  }else{P.pos=s.at+Math.min(el,s.d);if(el>=s.d){pNext();return}}
+  if(P.sleepAt&&Date.now()>P.sleepAt){P.sleepAt=0;S.sleep='off';save();pPause();toast('Sleep timer ended. Playback is paused.');return}
+  sync('tick')}
+function pPlay(){if(!P.id)return;if(P.ended){P.ended=false;P.i=0;P.pos=0}P.playing=true;P.silent=P.dead;clearInterval(P.timer);P.timer=setInterval(tick,200);speakCur();sync('state')}
+function pPause(){pHalt();save();sync('state')}
+function pToggle(){P.playing?pPause():pPlay()}
+function pGo(i){const l=LS[P.id];P.ended=false;P.i=Math.max(0,Math.min(l._s.length-1,i));const s=l._s[P.i],g=pg(P.id);P.pos=s.at;g.si=P.i;g.sec=s.s;g.max=Math.max(g.max||0,s.s);if(P.playing)speakCur();sync('sent')}
+function pSeek(t){const l=LS[P.id];t=Math.max(0,Math.min(l._t-.05,t));let i=l._s.findIndex(s=>t<s.at+s.d);if(i<0)i=l._s.length-1;pGo(i)}
+function pNext(){const l=LS[P.id];if(P.i<l._s.length-1)pGo(P.i+1);else pEnd()}
+function pEnd(){const id=P.id,l=LS[id],by=(R.view==='lesson'&&R.id===id&&R.fmt==='watch')?'watch':'listen';
+  pHalt();P.pos=l._t;P.ended=true;markDone(id,by);const g=pg(id);g.si=0;g.sec=0;
+  let nx=null;
+  if(S.sleep==='end'){S.sleep='off';toast('Sleep timer: stopped at the end of the lesson.')}
+  else if(S.autoplay&&S.queue.length)nx=S.queue.shift();
+  save();
+  if(nx&&LS[nx]){const follow=R.view==='lesson'&&R.id===id&&R.fmt!=='read';pLoad(nx,0);S.last=nx;save();
+    if(follow)nav('lesson',{id:nx,fmt:R.fmt},true);else render();
+    pPlay();toast('Now playing: '+LS[nx].title)}
+  else render()}
+function pStop(){pHalt();P.id=null;P.ended=false;save()}
+
+/* keep every player surface on the page in step with the timeline */
+function sync(kind){
+  if(kind==='state')paintMini();
+  const l=P.id&&LS[P.id];
+  if(l){const pc=Math.min(100,100*P.pos/l._t);
+    $$('[data-p=bar]').forEach(e=>e.style.width=pc+'%');
+    $$('[data-p=cur]').forEach(e=>e.textContent=mmss(P.pos));
+    if(!P.drag)$$('[data-p=seek]').forEach(e=>e.value=P.pos)}
+  if(kind==='tick')return;
+  if(kind==='state'){
+    document.body.classList.toggle('playing',P.playing);
+    $$('[data-p=play]').forEach(e=>{e.innerHTML=ic(P.playing?'pause':'play',+e.dataset.sz||22);e.setAttribute('aria-label',P.playing?'Pause':'Play')});
+    $$('[data-p=rate]').forEach(e=>{e.textContent=S.rate+'×'+(e.dataset.short?'':' speed');e.setAttribute('aria-label','Playback speed '+S.rate+' times')});
+    $$('[data-p=sleep]').forEach(e=>e.textContent='Sleep timer: '+SLEEPL[S.sleep]);
+    $$('[data-p=auto]').forEach(e=>{e.textContent='Autoplay next: '+(S.autoplay?'on':'off');e.setAttribute('aria-pressed',S.autoplay)});
+    $$('[data-p=voice]').forEach(e=>e.textContent=(P.silent||!canSpeak)?'Silent preview':'Preview voice');
+    $$('[data-qp]').forEach(e=>{const on=P.playing&&P.id===e.dataset.qp;e.innerHTML=ic(on?'pause':(e.dataset.ico||'listen'),18)});
+  }
+  if(!l)return;
+  const s=l._s[P.i],n=l.secs.length;
+  $$('[data-p=sec]').forEach(e=>e.textContent=`Section ${s.s+1} of ${n}: ${l.secs[s.s].h}`);
+  $$('[data-p=msec]').forEach(e=>e.textContent=`${CO(l.c).title} · Section ${s.s+1} of ${n}`);
+  $$('[data-p=cap]').forEach(e=>e.textContent=s.k?s.t:l.secs[s.s].h);
+  if(R.view==='lesson'&&R.id===P.id){
+    $$('.sn.on').forEach(e=>e.classList.remove('on'));
+    const sn=$(`.sn[data-arg="${P.i}"]`),box=$('#tr');
+    if(sn){sn.classList.add('on');if(box){const a=sn.getBoundingClientRect(),b=box.getBoundingClientRect();if(a.top<b.top+16||a.bottom>b.bottom-16)box.scrollTop+=a.top-b.top-box.clientHeight/3}}
+    const sl=$('#slide');if(sl)sl.innerHTML=slide(l);
+    const o=$('#outline');if(o&&o.dataset.sec!==String(s.s))paintOutline();
+    $$('.rs').forEach((e,i)=>e.classList.toggle('now',P.playing&&i===s.s));
+  }
+}
+function paintMini(){
+  const show=P.id&&!(R.view==='lesson'&&R.id===P.id&&R.fmt!=='read')&&R.view!=='listen';
+  document.body.classList.toggle('hasmini',!!show);
+  const m=$('#mini');if(!show){m.innerHTML='';return}
+  const l=LS[P.id],c=CO(l.c);
+  m.innerHTML=`<div class="mini" role="region" aria-label="Audio player" style="--c1:${c.c1};--c2:${c.c2}"><div class="mbar"><i data-p="bar"></i></div>
+   <button class="mart" data-act="openPlayer" aria-label="Open the player">${ic('listen',20)}</button>
+   <button class="mtxt" data-act="openPlayer"><b>${esc(l.title)}</b><small data-p="msec"></small></button>
+   <button class="cbtn sm hidem" data-act="skip" data-arg="-15" aria-label="Back 15 seconds">${ic('back15',22)}</button>
+   <button class="cbtn pp" data-act="toggle" data-p="play" data-sz="20"></button>
+   <button class="cbtn sm hidem" data-act="skip" data-arg="15" aria-label="Forward 15 seconds">${ic('fwd15',22)}</button>
+   <button class="chip hidem" data-act="rate" data-p="rate" data-short="1"></button>
+   <button class="cbtn sm x" data-act="closePlayer" aria-label="Close the player">${ic('x',18)}</button></div>`}
+
+/* ================= components ================= */
+function ccard(c){const en=S.enrolled.includes(c.id),d=cdone(c),n=c.all.length,p=cpct(c);
+  return `<button class="cc" data-go="course" data-id="${c.id}" style="--c1:${c.c1};--c2:${c.c2}">
+   <span class="cover"><b>${c.mono}</b><small>${CATS[c.cat]}</small></span>
+   <span class="ccb"><span class="t">${esc(c.title)}</span><span class="d">${esc(c.blurb)}</span>
+   <span class="m"><span>${n} lessons</span><span class="fi" title="Read, listen or watch">${ic('read',16)}${ic('listen',16)}${ic('watch',16)}</span></span>
+   ${en?`<span class="pb" role="img" aria-label="${p}% complete"><i style="width:${p}%"></i></span><span class="pm">${d} of ${n} lessons complete</span>`:`<span class="go">Start course${ic('arrow',16)}</span>`}</span></button>`}
+function lmini(l,fmt){const c=CO(l.c);
+  return `<div class="qrow" style="--c1:${c.c1};--c2:${c.c2}"><span class="mart">${ic('listen',18)}</span>
+   <button class="lt" data-go="lesson" data-id="${l.id}"${fmt?` data-fmt="${fmt}"`:''}><b>${esc(l.title)}</b><small>${esc(c.title)} · ${l.mins} min</small></button>
+   <button class="ibtn" data-act="quickPlay" data-arg="${l.id}" data-qp="${l.id}" data-ico="play" aria-label="Play ${esc(l.title)}">${ic('play',18)}</button></div>`}
+function lrow(l){const g=S.prog[l.id]||{},st=g.done?'done':(g.si||g.sec)?'cur':'';
+  return `<div class="lrow"><span class="st ${st}" title="${st==='done'?'Completed':st==='cur'?'In progress':'Not started'}">${g.done?ic('check',14):''}</span>
+   <button class="lt" data-go="lesson" data-id="${l.id}"><b>${esc(l.title)}</b><small>${l.mins} min · Read, listen or watch${l.quiz?' · Quick check':''}</small></button>
+   <button class="ibtn" data-act="quickPlay" data-arg="${l.id}" data-qp="${l.id}" aria-label="Listen to ${esc(l.title)}">${ic('listen',18)}</button></div>`}
+function qblock(q,pick,act,qi){const ans=pick!=null;
+  return `<div class="q"><p><b>${qi!=null?(qi+1)+'. ':''}${esc(q.q)}</b></p>${q.o.map((o,oi)=>`<button class="qo ${ans?(oi===q.a?'ok':oi===pick?'no':'dim'):''}" data-act="${act}" data-arg="${qi??0},${oi}" ${ans?'disabled':''}>${ans&&oi===q.a?ic('check',16):ans&&oi===pick?ic('x',16):''}${esc(o)}</button>`).join('')}${ans?`<p class="why ${pick===q.a?'':'no'}"><b>${pick===q.a?'Correct.':'Not quite.'}</b> ${esc(q.why)}</p>`:''}</div>`}
+function quizCard(l){const a=D.quiz[l.id]||(D.quiz[l.id]=[]),n=l.quiz.length,ans=l.quiz.filter((q,i)=>a[i]!=null).length,ok=l.quiz.filter((q,i)=>a[i]===q.a).length;
+  return `<section class="panel" id="quiz" style="margin-top:14px"><div class="row between"><h3>Quick check</h3>${ans===n?`<span class="tag ok">${ok} of ${n} correct</span>`:`<span class="hint">${n} questions</span>`}</div>
+   <div class="qs">${l.quiz.map((q,qi)=>qblock(q,a[qi],'pick',qi)).join('')}</div></section>`}
+function outline(l){const g=pg(l.id),cur=curSec(l.id);
+  return `<h3>In this lesson</h3><ol class="ol">${l.secs.map((s,i)=>{const seen=g.done||i<cur;return `<li><button class="${i===cur?'on':seen?'seen':''}" data-act="sec" data-arg="${i}"><span class="dot">${seen&&i!==cur?ic('check',13):i+1}</span><span>${esc(s.h)}</span></button></li>`}).join('')}</ol>
+   <p class="hint">Your place is kept when you switch between Read, Listen and Watch.</p>`}
+function paintOutline(){const o=$('#outline');if(o&&R.view==='lesson'){o.innerHTML=outline(LS[R.id]);o.dataset.sec=String(curSec(R.id))}}
+function lnotes(l){const ns=S.notes.filter(n=>n.lesson===l.id);
+  return `<h3>My notes</h3><label class="vh" for="draft">Note for this lesson</label><textarea id="draft" placeholder="Write a note for this lesson" style="margin:10px 0 8px">${esc(D.draft)}</textarea>
+   <button class="btn ghost sm" data-act="saveNote">Save note</button>${ns.map(n=>`<div class="note">${esc(n.text)}<small>${esc(n.when)}</small></div>`).join('')}`}
+
+/* the three rooms */
+function readStage(l){
+  return `<article class="read" style="--fs:${S.fs}px;--rf:${S.rf==='sans'?'var(--font-body)':'var(--font-read)'}"><div class="rtools"><span class="hint">${l.words} words · about ${Math.max(1,Math.round(l.words/200))} min</span><span class="grow"></span>
+   <button class="tbtn" data-act="rfont" aria-label="Switch reading font">${S.rf==='sans'?'Sans':'Serif'}</button><button class="tbtn" data-act="fs" data-arg="-1" aria-label="Smaller text">A-</button><button class="tbtn" data-act="fs" data-arg="1" aria-label="Larger text">A+</button></div>
+   ${l.secs.map((s,i)=>`<section class="rs" id="rs${i}"><div class="rsh"><h2><span class="num">${i+1}</span>${esc(s.h)}</h2><button class="lf" data-act="listenFrom" data-arg="${i}">${ic('listen',15)}Listen from here</button></div>
+    ${(s.p||[]).map(p=>p.startsWith('> ')?`<p class="ex">${esc(p.slice(2))}</p>`:`<p>${esc(p)}</p>`).join('')}${s.pts?`<ul>${s.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}</section>`).join('')}</article>`}
+function controls(){
+  return `<div class="ctl"><button class="cbtn" data-act="skip" data-arg="-15" aria-label="Back 15 seconds">${ic('back15',24)}</button><button class="cbtn sm" data-act="secStep" data-arg="-1" aria-label="Previous section">${ic('skipb',18)}</button>
+   <button class="cbtn big" data-act="toggle" data-p="play" data-sz="26"></button>
+   <button class="cbtn sm" data-act="secStep" data-arg="1" aria-label="Next section">${ic('skipf',18)}</button><button class="cbtn" data-act="skip" data-arg="15" aria-label="Forward 15 seconds">${ic('fwd15',24)}</button></div>`}
+function scrub(l,label){return `<div class="scrubrow"><span data-p="cur">0:00</span><input type="range" data-p="seek" min="0" max="${Math.floor(l._t)}" step="1" value="0" aria-label="${label}"><span>${mmss(l._t)}</span></div>`}
+function transcript(l){let h='';
+  l.secs.forEach((s,si)=>{const a=l._ss[si],b=si+1<l.secs.length?l._ss[si+1]:l._s.length;
+    h+=`<h4><span class="sn" role="button" tabindex="0" data-act="seekSent" data-arg="${a}">${si+1}. ${esc(s.h)}</span></h4><p>`;
+    for(let k=a+1;k<b;k++)h+=`<span class="sn" role="button" tabindex="0" data-act="seekSent" data-arg="${k}">${esc(l._s[k].t)}</span> `;
+    h+='</p>'});
+  return h}
+function listenStage(l,c){
+  return `<div class="night" style="--c1:${c.c1};--c2:${c.c2}"><div class="art">${ic('listen',46)}<span class="eq"><i></i><i></i><i></i><i></i></span></div>
+   <div class="ap"><span class="eyebrow" data-p="sec"></span><h3>${esc(l.title)}</h3>${scrub(l,'Position in the lesson')}${controls()}
+    <div class="opts"><button class="chip" data-act="rate" data-p="rate"></button><button class="chip" data-act="sleep" data-p="sleep"></button><button class="chip" data-act="autoplay" data-p="auto"></button></div></div></div>
+   <div class="panel" style="margin-top:14px"><div class="row between"><h3>Transcript</h3><span class="tag" data-p="voice">Preview voice</span></div>
+    <p class="hint">Select any sentence to play from there. Recorded narration will replace the browser voice.</p><div class="trbody" id="tr">${transcript(l)}</div></div>`}
+const short=t=>t.length>120?t.slice(0,117).replace(/\s+\S*$/,'')+'…':t;
+function slide(l){const s=l._s[P.i],a=l._ss[s.s],b=s.s+1<l.secs.length?l._ss[s.s+1]:l._s.length,items=l._s.slice(a+1,b),k=P.i-a-1,from=Math.max(0,Math.floor(k/3))*3;
+  return `<small>Part ${s.s+1} of ${l.secs.length}</small><b>${esc(l.secs[s.s].h)}</b>${items.slice(from,from+3).map((x,j)=>`<span class="sl ${from+j<=k?'on':''}">${esc(short(x.t))}</span>`).join('')}`}
+function watchStage(l){
+  return `<div class="video"><button class="vframe" data-act="toggle" aria-label="Play or pause the video"><span class="slide" id="slide">${slide(l)}</span>
+    <span class="presenter">${ic('user',26)}<span>Tutor video</span></span><span class="cap" id="cap"${S.cc?'':' hidden'}><span data-p="cap"></span></span>
+    <span class="vplay"><i>${ic('play',30)}</i></span><span class="tag vtag">Video preview</span></button>
+   <div class="vbar"><button class="cbtn" data-act="toggle" data-p="play" data-sz="20"></button><span class="vt"><span data-p="cur">0:00</span> / ${mmss(l._t)}</span>
+    <input type="range" data-p="seek" min="0" max="${Math.floor(l._t)}" step="1" value="0" aria-label="Position in the video">
+    <button class="chip" data-act="rate" data-p="rate" data-short="1"></button><button class="chip" data-act="cc" aria-pressed="${S.cc}" aria-label="Captions">CC</button></div></div>
+   <p class="hint" style="margin-top:10px">The tutor video is not connected in this prototype. The preview plays the slides, the captions and the narration, so you can test the flow.</p>`}
+function unbound(){const o=LS[P.id];
+  return `<div class="panel soft"><p><b>${esc(o.title)}</b> is playing at the moment.</p><div class="row" style="margin-top:12px"><button class="btn" data-act="playThis">${ic('play',18)}Play this lesson instead</button><button class="btn line" data-go="lesson" data-id="${o.id}" data-fmt="${R.fmt}">Go to the lesson that is playing</button></div></div>`}
+function stage(l,c){if(R.fmt==='read')return readStage(l);if(P.id!==l.id)return unbound();return R.fmt==='listen'?listenStage(l,c):watchStage(l)}
+
+/* ================= views ================= */
+const FOOT='<p class="foot">Prototype for review. Sample lessons are shortened and illustrative, so always check the official guidance for current exam formats. Audio uses the browser voice and the video is a placeholder. Accounts, payments, downloads, certificates and bookings are not connected.</p>';
+const V={};
+V.home=()=>{
+  const l=heroLesson(),c=CO(l.c),g=pg(l.id),n=l.secs.length,sec=g.done?0:(g.sec||0),started=!!(g.si||g.sec),lp=Math.round(100*sec/n);
+  const dn=Object.values(S.prog).filter(x=>x.done),wk=dn.filter(x=>x.at>Date.now()-7*DAY).length;
+  const days=Math.max(0,Math.ceil((new Date(2027,0,23)-Date.now())/DAY));
+  const rec=COURSES.filter(x=>!S.enrolled.includes(x.id)).slice(0,3),up=upNext().slice(0,3);
+  const sets=S.enrolled.map(CO).map(x=>({c:x,n:qcount(x)})).filter(x=>x.n).slice(0,3);
+  return `<div class="hello"><h1>Welcome back, Aisha</h1><p>Be a genius, study anywhere, everywhere, anytime.</p></div>
+  <div class="cols">
+   <section class="hero" aria-label="Continue learning"><span class="eyebrow">${started?'Continue learning':'Your next lesson'}</span><h2>${esc(l.title)}</h2>
+    <p class="sub">${esc(c.title)} · ${esc(c.mods[l.m].t)} · Section ${sec+1} of ${n}</p>
+    <span class="pb" role="img" aria-label="Lesson ${lp}% complete"><i style="width:${lp}%"></i></span>
+    <p class="how">Continue in the way that suits you right now</p>
+    <div class="doors">${FM.map(f=>`<button class="door ${S.pref===f.id?'pri':''}" data-act="resume" data-arg="${f.id}">${ic(f.id,26)}<span><b>${f.verb}</b><small>${f.sub}</small></span></button>`).join('')}</div></section>
+   <aside class="panel soft"><div class="row between"><h3>This week</h3><button class="link" data-go="progress">Progress${ic('chev',14)}</button></div>
+    <div class="meter" style="margin-top:12px"><b>${wk} of 5 lessons</b><span class="pb" role="img" aria-label="${wk} of 5 lessons this week"><i style="width:${Math.min(100,20*wk)}%"></i></span><span class="hint">Weekly goal</span></div>
+    <div class="figs"><div class="fig"><b>4</b><small>day streak</small></div><div class="fig"><b>${dn.length}</b><small>lessons completed</small></div></div>
+    <div class="examrow"><span class="ibtn">${ic('cal',18)}</span><div><b>OET Medicine exam <span class="tag">Demo</span></b><small>23 January 2027 · ${days} days to go</small></div></div></aside>
+  </div>
+  <div class="sech"><h2>My courses</h2><button class="link" data-go="courses">All courses${ic('chev',14)}</button></div>
+  <div class="grid">${S.enrolled.map(id=>ccard(CO(id))).join('')}</div>
+  <div class="cols" style="margin-top:18px">
+   <section class="panel"><div class="row between"><h3>Listen on the go</h3><button class="link" data-go="listen">Open Listen${ic('chev',14)}</button></div>
+    <p class="hint" style="margin:4px 0 6px">Play lessons like a podcast. The audio keeps playing while you browse.</p>
+    <div class="rows">${up.map(x=>lmini(x,'listen')).join('')||'<p class="hint">Nothing is queued yet.</p>'}</div></section>
+   <section class="panel"><div class="row between"><h3>Practice</h3><button class="link" data-go="practice">All practice${ic('chev',14)}</button></div>
+    <p class="hint" style="margin:4px 0 6px">Short review questions from your lessons.</p>
+    <div class="rows">${sets.map(({c,n})=>`<div class="qrow" style="--c1:${c.c1};--c2:${c.c2}"><span class="mart"><b>${c.mono[0]}</b></span><div class="lt"><b>${esc(c.title)}</b><small>${n} questions</small></div><button class="btn ghost sm" data-act="startQuiz" data-arg="${c.id}">Start</button></div>`).join('')}</div></section>
+  </div>
+  ${rec.length?`<div class="sech"><h2>Recommended for you</h2><button class="link" data-act="explore">Explore courses${ic('chev',14)}</button></div><div class="grid">${rec.map(ccard).join('')}</div>`:''}`};
+
+function results(){const q=(R.q||'').trim().toLowerCase(),cat=R.cat||'all';
+  const cs=COURSES.filter(c=>(cat==='all'||c.cat===cat)&&(!q||(c.title+' '+c.blurb+' '+c.mono+' '+CATS[c.cat]).toLowerCase().includes(q)||c.all.some(l=>l.title.toLowerCase().includes(q))));
+  const ls=q?Object.values(LS).filter(l=>(cat==='all'||CO(l.c).cat===cat)&&l.title.toLowerCase().includes(q)).slice(0,6):[];
+  return (cs.length?`<div class="grid">${cs.map(ccard).join('')}</div>`:`<div class="empty">No courses match your search. Try a different word or category.</div>`)
+   +(ls.length?`<div class="sech"><h2>Lessons</h2></div><div class="panel"><div class="rows">${ls.map(l=>lmini(l)).join('')}</div></div>`:'')}
+V.courses=()=>{const tab=R.tab||(S.enrolled.length?'my':'explore'),cat=R.cat||'all';
+  const head=`<div class="pagehead"><div><h1>Courses</h1><p>${tab==='my'?'Courses you have started.':'Find a course by exam or by subject.'}</p></div>
+   <div class="seg" role="group" aria-label="Course list"><button data-act="tab" data-arg="my" aria-pressed="${tab==='my'}">My courses</button><button data-act="tab" data-arg="explore" aria-pressed="${tab==='explore'}">Explore</button></div></div>`;
+  if(tab==='my')return head+(S.enrolled.length?`<div class="grid">${S.enrolled.map(id=>ccard(CO(id))).join('')}</div>`:`<div class="empty">You have not started a course yet. <button class="link" data-act="tab" data-arg="explore">Explore courses</button></div>`);
+  return head+`<div class="filters"><div class="sbox xq">${ic('search',17)}<label class="vh" for="xq">Search courses and lessons</label><input id="xq" type="search" placeholder="Search courses and lessons" value="${esc(R.q||'')}" autocomplete="off"></div>
+   <div class="chips" role="group" aria-label="Category">${[['all','All'],...Object.entries(CATS)].map(([k,v])=>`<button class="chip" data-act="cat" data-arg="${k}" aria-pressed="${cat===k}">${v}</button>`).join('')}</div></div>
+   <div id="results">${results()}</div>`};
+
+V.course=()=>{const c=CO(R.id),en=S.enrolled.includes(c.id),d=cdone(c),n=c.all.length,nx=firstOpen(c),qs=qcount(c),p=cpct(c);
+  return `<section class="chead" style="--c1:${c.c1};--c2:${c.c2}"><span class="cover lg"><b>${c.mono}</b></span>
+   <div class="grow"><span class="eyebrow">${CATS[c.cat]}</span><h1 style="margin-top:6px">${esc(c.title)}</h1><p>${esc(c.blurb)}</p>
+    <div class="meta">${n} lessons · ${c.mods.length} module${c.mods.length===1?'':'s'} · Read, listen to or watch every lesson</div>
+    ${en?`<span class="pb" role="img" aria-label="${p}% complete" style="max-width:420px"><i style="width:${p}%"></i></span><div class="hint" style="margin:6px 0 14px">${d} of ${n} lessons complete</div>`:''}
+    <div class="row"><button class="btn" data-go="lesson" data-id="${nx.id}">${d?'Continue':'Start'}: ${esc(nx.title)}</button><button class="btn ghost" data-act="quickPlay" data-arg="${nx.id}">${ic('listen',18)}Listen to this course</button></div></div></section>
+  <div class="cols"><div class="stack">${c.mods.map((m,mi)=>`<section class="mod"><div class="modh"><b>${mi+1}. ${esc(m.t)}</b><small>${m.ls.filter(l=>done(l.id)).length} of ${m.ls.length} complete</small></div>${m.ls.map(lrow).join('')}</section>`).join('')}</div>
+   <aside class="stack"><div class="panel"><h3>What you will learn</h3><ul class="ticks">${c.learn.map(x=>`<li>${ic('check',16)}<span>${esc(x)}</span></li>`).join('')}</ul></div>
+    <div class="panel soft"><h3>Three ways to study</h3><ul class="ways">${FM.map(f=>`<li><span class="ibtn">${ic(f.id,17)}</span><span><b>${f.verb}</b> ${f.sub}</span></li>`).join('')}</ul><p class="hint" style="margin-top:10px">Switch at any time. Your place is kept.</p></div>
+    ${KEXAM[c.id]?`<div class="panel"><h3>Clinical case practice</h3><p class="hint" style="margin:4px 0 10px">Role-play real cases for this examination with the AI patient or a partner.</p><button class="btn ghost sm" data-act="kStart" data-arg="${KEXAM[c.id]}">Practise cases${ic('arrow',16)}</button></div>`:''}
+    ${qs?`<div class="panel"><h3>Practice</h3><p class="hint" style="margin:4px 0 10px">${qs} review questions from this course.</p><button class="btn ghost sm" data-act="startQuiz" data-arg="${c.id}">Start review</button></div>`:''}</aside></div>`};
+
+V.lesson=()=>{const l=LS[R.id],c=CO(l.c),g=pg(l.id),i=l.n,cp=l.c==='cases',prev=cp?null:c.all[i-1],next=cp?null:c.all[i+1];
+  return `${cp?kSteps('lecture'):''}<div class="lesson"><div class="lmain">
+   <div class="lhead"><span class="eyebrow">${cp?'Clinical case practice · Lecture':`${esc(c.title)} · ${esc(c.mods[l.m].t)} · Lesson ${i+1} of ${c.all.length}`}</span><h1>${esc(l.title)}</h1></div>
+   <div class="fmt" role="tablist" aria-label="Study format">${FM.map(x=>`<button role="tab" aria-selected="${R.fmt===x.id}" data-act="fmt" data-arg="${x.id}">${ic(x.id,20)}<span><b>${x.verb}</b><small>${x.sub}</small></span></button>`).join('')}</div>
+   <div id="stage">${stage(l,c)}</div>
+   ${l.quiz?quizCard(l):''}
+   <div class="lfoot"><button class="btn ${g.done?'ghost':''}" data-act="complete">${ic('check',18)}${g.done?'Completed':'Mark as complete'}</button><span class="grow"></span>
+    ${prev?`<button class="btn line" data-act="step" data-arg="${prev.id}">${ic('left',16)}Previous</button>`:''}
+    ${next?`<button class="btn ${g.done?'':'line'}" data-act="step" data-arg="${next.id}">Next lesson${ic('chev',16)}</button>`:cp?'':`<button class="btn line" data-go="course" data-id="${c.id}">Back to the course</button>`}</div>
+   ${cp?kFoot():''}
+  </div><aside class="rail"><div class="panel" id="outline">${outline(l)}</div><div class="panel" id="lnotes">${lnotes(l)}</div></aside></div>`};
+
+V.listen=()=>{const l=P.id&&LS[P.id],c=l&&CO(l.c),q=S.queue.map(id=>LS[id]).filter(Boolean);
+  return `<div class="pagehead"><div><h1>Listen</h1><p>Study with your eyes free. Lessons play one after another and your place is saved.</p></div></div>
+  <div class="cols"><div class="stack">
+   ${l?`<section class="night" style="--c1:${c.c1};--c2:${c.c2}" aria-label="Now playing"><div class="art">${ic('listen',46)}<span class="eq"><i></i><i></i><i></i><i></i></span></div>
+     <div class="ap"><span class="eyebrow">Now playing · ${esc(c.title)}</span><h3><button class="link2" data-go="lesson" data-id="${l.id}" data-fmt="listen">${esc(l.title)}</button></h3>
+     <div class="hint" data-p="sec" style="margin:-6px 0 8px"></div>${scrub(l,'Position in the lesson')}${controls()}</div></section>`
+    :`<section class="empty">Nothing is playing. Choose a lesson below, or press the headphones button on any lesson.</section>`}
+   <section class="panel"><div class="row between"><h3>Up next</h3>${q.length?`<button class="link" data-act="clearQueue">Clear the queue</button>`:''}</div>
+    ${q.length?`<div class="rows" style="margin-top:6px">${q.map((x,i)=>`<div class="qrow"><span class="qn">${i+1}</span><button class="lt" data-act="playQueued" data-arg="${i}"><b>${esc(x.title)}</b><small>${esc(CO(x.c).title)} · ${x.mins} min</small></button><button class="ibtn" data-act="playQueued" data-arg="${i}" aria-label="Play ${esc(x.title)} now">${ic('play',16)}</button><button class="ibtn plain" data-act="unqueue" data-arg="${i}" aria-label="Remove ${esc(x.title)} from the queue">${ic('x',16)}</button></div>`).join('')}</div>`
+     :`<p class="hint" style="margin-top:8px">Your queue is empty. Play a course below and the lessons that follow are added automatically.</p>`}</section>
+   <section class="panel"><h3>Continue a course</h3><div class="rows" style="margin-top:6px">${S.enrolled.map(id=>{const x=CO(id),left=x.all.length-cdone(x),nx=firstOpen(x);
+     return `<div class="qrow" style="--c1:${x.c1};--c2:${x.c2}"><span class="mart"><b>${x.mono[0]}</b></span><button class="lt" data-go="course" data-id="${x.id}"><b>${esc(x.title)}</b><small>${left?`${left} lesson${left===1?'':'s'} left · next: ${esc(nx.title)}`:'All lessons complete'}</small></button><button class="btn ghost sm" data-act="quickPlay" data-arg="${nx.id}">${ic('play',16)}Play</button></div>`}).join('')}</div></section>
+  </div><aside class="stack">
+   <section class="panel"><h3>Playback</h3>
+    <div class="set"><span>Speed</span><div class="chips">${[0.75,1,1.25,1.5,2].map(r=>`<button class="chip" data-act="setRate" data-arg="${r}" aria-pressed="${S.rate===r}">${r}×</button>`).join('')}</div></div>
+    <div class="set"><span>Sleep timer</span><div class="chips">${SLEEP.map(s=>`<button class="chip" data-act="setSleep" data-arg="${s[0]}" aria-pressed="${S.sleep===s[0]}">${s[1]}</button>`).join('')}</div></div>
+    <div class="set"><span>Autoplay the next lesson</span><button class="sw" role="switch" aria-checked="${S.autoplay}" data-act="autoplay" aria-label="Autoplay the next lesson"><i></i></button></div></section>
+   <section class="panel"><div class="row between"><h3>Offline listening</h3><span class="tag">Preview</span></div><p class="hint" style="margin:6px 0 10px">Download lessons to listen without a connection, for example on a commute.</p><button class="btn line sm" data-act="soon" data-arg="offline">${ic('download',16)}Download my queue</button></section>
+  </aside></div>`};
+
+V.practice=()=>{const sets=COURSES.map(c=>({c,n:qcount(c)})).filter(x=>x.n),local=/^(file|https?):$/.test(location.protocol);
+  return `<div class="pagehead"><div><h1>Practice</h1><p>Test what you have learned, then go back to the lessons you need.</p></div></div>
+  <div class="sech" style="margin-top:0"><h2>Review questions</h2></div>
+  <div class="grid">${sets.map(({c,n})=>`<div class="panel pset" style="--c1:${c.c1};--c2:${c.c2}"><span class="mart"><b>${c.mono[0]}</b></span><div class="grow"><b>${esc(c.title)}</b><div class="hint">${n} questions from ${c.all.filter(l=>l.quiz).length} lessons</div></div><button class="btn sm" data-act="startQuiz" data-arg="${c.id}">Start</button></div>`).join('')}</div>
+  <div class="sech"><h2>Mock exams</h2><span class="tag">Preview</span></div>
+  <div class="grid">${MOCKS.map(m=>`<div class="panel"><span class="eyebrow">${m[0]}</span><h3 style="margin:4px 0">${m[1]}</h3><p class="hint">${m[2]}</p><button class="btn line sm" style="margin-top:12px" data-act="soon" data-arg="mock">${ic('cal',16)}Book a mock</button></div>`).join('')}</div>
+  <div class="sech"><h2>Clinical case practice</h2></div>
+  <div class="panel soft caseprac"><div class="grow"><h3>Role-play consultations for PLAB 2, MRCGP SCA and NMC OSCE</h3><p class="hint" style="margin-top:4px">Choose a case, then practise with the AI patient or with a partner, using reading, practice and feedback timers. Four steps: examination, study mode, date or subject, case.</p></div>
+   <button class="btn" data-go="cases">Start case practice${ic('arrow',16)}</button></div>`};
+
+V.quiz=()=>{const r=D.run;if(!r||r.id!==R.id)return V.practice();const n=r.items.length,name=esc(CO(r.id).title);
+  if(r.i>=n){const ok=r.items.filter((x,i)=>r.picks[i]===x.q.a).length,miss=[...new Set(r.items.filter((x,i)=>r.picks[i]!==x.q.a).map(x=>x.lid))];
+    return `<div class="panel qrun"><span class="eyebrow">${name} review</span><h1 style="margin:6px 0 4px">You scored ${ok} of ${n}</h1><p class="hint">${ok===n?'Every answer was correct.':'Revisit the lessons below, then try again.'}</p>
+     ${miss.length?`<div class="rows" style="margin-top:12px">${miss.map(id=>`<div class="qrow"><span class="ibtn">${ic('read',17)}</span><button class="lt" data-go="lesson" data-id="${id}"><b>${esc(LS[id].title)}</b><small>Revisit this lesson</small></button>${ic('chev',16)}</div>`).join('')}</div>`:''}
+     <div class="row" style="margin-top:16px"><button class="btn" data-act="startQuiz" data-arg="${r.id}">Try again</button><button class="btn line" data-go="practice">Back to Practice</button></div></div>`}
+  const x=r.items[r.i],pick=r.picks[r.i],pc=Math.round(100*(r.i+(pick!=null?1:0))/n);
+  return `<div class="panel qrun"><div class="row between"><span class="eyebrow">${name} review</span><span class="hint">Question ${r.i+1} of ${n}</span></div>
+   <span class="pb" role="img" aria-label="${pc}% of the questions answered" style="margin:10px 0 2px"><i style="width:${pc}%"></i></span>
+   <div class="qs">${qblock(x.q,pick,'qpick',null)}</div>
+   ${pick!=null?`<div class="row" style="margin-top:14px"><span class="hint">From the lesson: ${esc(LS[x.lid].title)}</span><span class="grow"></span><button class="btn" data-act="qnext">${r.i+1<n?'Next question':'See results'}</button></div>`:''}</div>`};
+
+V.notes=()=>`<div class="pagehead"><div><h1>Notes</h1><p>Notes you save in lessons. <span class="tag">Saved on this device</span></p></div></div>`
+  +(S.notes.length?`<div class="stack">${S.notes.map((n,i)=>{const l=LS[n.lesson];if(!l)return'';const c=CO(l.c);
+    return `<div class="panel"><div class="row between" style="align-items:flex-start"><div><span class="eyebrow">${esc(c.title)}</span><button class="link2" data-go="lesson" data-id="${l.id}"><b>${esc(l.title)}</b></button></div><button class="ibtn plain" data-act="delNote" data-arg="${i}" aria-label="Delete this note">${ic('trash',16)}</button></div><p style="margin-top:8px;white-space:pre-wrap">${esc(n.text)}</p><span class="hint">${esc(n.when)}</span></div>`}).join('')}</div>`
+   :`<div class="empty">No notes yet. Open a lesson and use My notes.</div>`);
+
+V.progress=()=>{const dn=Object.values(S.prog).filter(x=>x.done),wk=dn.filter(x=>x.at>Date.now()-7*DAY).length,tot=dn.length;
+  const by={read:0,listen:0,watch:0};dn.forEach(x=>{by[x.by in by?x.by:'read']++});
+  const share=pcts(FM.map(f=>by[f.id])),pc={};FM.forEach((f,i)=>{pc[f.id]=share[i]});
+  return `<div class="pagehead"><div><h1>Progress</h1><p>How your study is going across all courses.</p></div></div>
+  <section class="panel"><div class="herofig"><b>${tot}</b><span>lessons completed</span></div>
+   <div class="kgrid"><div class="fig"><b>${wk} of 5</b><small>Lessons this week</small></div><div class="fig"><b>${S.enrolled.length}</b><small>Courses started</small></div><div class="fig"><b>4 days</b><small>Study streak <span class="tag">Demo</span></small></div></div></section>
+  <div class="sech"><h2>By course</h2></div>
+  <section class="panel"><div class="mlist">${S.enrolled.map(id=>{const c=CO(id),p=cpct(c);
+    return `<div class="mrow"><button class="nm link2" data-go="course" data-id="${c.id}">${esc(c.title)}</button><span class="pb" role="img" aria-label="${p}% complete"><i style="width:${p}%"></i></span><span class="fg">${cdone(c)} of ${c.all.length} lessons</span>${p===100?`<button class="btn line sm act" data-act="soon" data-arg="cert">${ic('award',16)}Certificate</button>`:`<button class="btn ghost sm act" data-go="lesson" data-id="${firstOpen(c).id}">Continue</button>`}</div>`}).join('')}</div></section>
+  <div class="sech"><h2>How you study</h2></div>
+  <section class="panel"><p class="hint">Completed lessons, by the format you finished them in.</p>
+   ${tot?`<div class="split" role="img" aria-label="${FM.map(f=>f.verb+' '+by[f.id]).join(', ')}">${FM.filter(f=>by[f.id]).map(f=>`<i class="s-${f.id}" style="flex:${by[f.id]} 0 0" title="${f.verb}: ${by[f.id]} lessons, ${pc[f.id]}%"></i>`).join('')}</div>`:''}
+   <div class="rows">${FM.map(f=>`<div class="srow"><i class="s-${f.id}"></i><span>${f.verb} ${f.sub}</span><span class="fg">${by[f.id]} lesson${by[f.id]===1?'':'s'} · ${pc[f.id]}%</span></div>`).join('')}</div></section>`};
+
+V.account=()=>`<div class="pagehead"><div><h1>Account</h1><p>Your profile and study preferences. <span class="tag">Preview</span></p></div></div>
+  <div class="cols"><div class="stack">
+   <div class="panel"><div class="row"><span class="avatar" style="width:54px;height:54px;font-size:18px">AR</span><div><b>Aisha Rahman</b><div class="hint">Demonstration account. Login is not connected in this prototype.</div></div></div></div>
+   <div class="panel"><h3>Study preferences</h3>
+    <div class="set"><span>Open lessons in</span><div class="seg" role="group" aria-label="Preferred study format">${FM.map(f=>`<button data-act="pref" data-arg="${f.id}" aria-pressed="${S.pref===f.id}">${ic(f.id,16)}${f.verb}</button>`).join('')}</div></div>
+    <div class="set"><span>Reading text size</span><div class="row"><button class="tbtn" data-act="fs" data-arg="-1" aria-label="Smaller text">A-</button><span class="hint">${S.fs}px</span><button class="tbtn" data-act="fs" data-arg="1" aria-label="Larger text">A+</button></div></div>
+    <div class="set"><span>Captions on video</span><button class="sw" role="switch" aria-checked="${S.cc}" data-act="cc" aria-label="Captions on video"><i></i></button></div>
+    <div class="set"><span>Autoplay the next lesson</span><button class="sw" role="switch" aria-checked="${S.autoplay}" data-act="autoplay" aria-label="Autoplay the next lesson"><i></i></button></div></div>
+   <div class="panel"><div class="row between"><h3>Subscription</h3><span class="tag">Preview</span></div><p class="hint" style="margin-top:6px">Plans, payments and mock bookings are not connected in this prototype.</p></div>
+  </div><aside class="stack"><div class="panel soft"><h3>Prototype data</h3><p class="hint" style="margin:6px 0 10px">Progress, notes and the listening queue are saved in this browser. Reset to return to the sample student.</p><button class="btn line sm" data-act="reset">Reset the demo data</button></div></aside></div>`;
+
+/* ================= chrome, routing ================= */
+const NAV=[['home','Home','home'],['courses','Courses','courses'],['listen','Listen','listen'],['practice','Practice','practice'],['notes','Notes','notes'],['progress','Progress','progress']];
+const SECTION={home:'home',courses:'courses',course:'courses',lesson:'courses',listen:'listen',practice:'practice',quiz:'practice',cases:'practice',notes:'notes',progress:'progress',account:'account'};
+function crumbs(){const v=R.view,it=[{l:'Home',go:'home'}],T={courses:'Courses',listen:'Listen',practice:'Practice',notes:'Notes',progress:'Progress',account:'Account'};
+  if(v==='cases'||(v==='lesson'&&LS[R.id].c==='cases')){it.push({l:'Practice',go:'practice'});kCrumbs(v==='lesson'?'lecture':kStage()).forEach(x=>it.push({l:x.l,go:'cases',stage:x.stage}))}
+  else if(v==='course'||v==='lesson'){it.push({l:'Courses',go:'courses'});const c=CO(v==='course'?R.id:LS[R.id].c);it.push({l:c.title,go:'course',id:c.id});if(v==='lesson')it.push({l:LS[R.id].title})}
+  else if(v==='quiz'){it.push({l:'Practice',go:'practice'});it.push({l:CO(R.id).title+' review'})}
+  else if(T[v])it.push({l:T[v]});
+  return `<ol class="bc">${it.map((x,i)=>`<li>${i<it.length-1?`<button data-go="${x.go}"${x.id?` data-id="${x.id}"`:''}${x.stage?` data-stage="${x.stage}"`:''}>${i?'':ic('home',15)}${esc(x.l)}</button>`:`<span class="here" aria-current="page">${i?'':ic('home',15)}${esc(x.l)}</span>`}</li>`).join('')}</ol>`}
+function chrome(){const sec=SECTION[R.view];
+  $('#side').innerHTML=`<button class="brand" data-go="home"><span class="logo">${ic('cap',22)}</span><span><b>GENIUS CLASS</b><small>EDUCATION</small></span></button>
+   <nav class="nav" aria-label="Main menu">${NAV.map(n=>`<button data-go="${n[0]}"${sec===n[0]?' aria-current="page"':''}>${ic(n[2])}${n[1]}</button>`).join('')}</nav>
+   <span class="grow"></span>
+   <div class="pref"><small>I prefer to study by</small><div class="seg" role="group" aria-label="Preferred study format">${FM.map(f=>`<button data-act="pref" data-arg="${f.id}" aria-pressed="${S.pref===f.id}">${ic(f.id,18)}${f.verb}</button>`).join('')}</div></div>
+   <button class="me" data-go="account"${sec==='account'?' aria-current="page"':''}><span class="avatar">AR</span><span><b>Aisha Rahman</b><small>Account and settings</small></span></button>`;
+  $('#tabs').innerHTML=NAV.slice(0,5).map(n=>`<button data-go="${n[0]}"${sec===n[0]?' aria-current="page"':''}>${ic(n[2],22)}${n[1]}</button>`).join('');
+  const b=$('#bc');b.innerHTML=crumbs();b.scrollLeft=b.scrollWidth}
+function render(moved){
+  if(R.view==='lesson'&&R.fmt!=='read'&&P.id!==R.id&&!P.playing)pLoad(R.id);
+  $('#view').innerHTML=(V[R.view]||V.home)()+FOOT;
+  chrome();sync('state');kAfter();
+  if(moved||D.anim){const st=$('#stage');if(st)st.classList.add('in');D.anim=false}
+  if(moved){window.scrollTo(0,0);$('#view').focus({preventScroll:true})}
+}
+function resumeRead(){const s=curSec(R.id);
+  if(s>0){D.jump=Date.now();const e=$('#rs'+s);if(e)e.scrollIntoView({block:'start'});toast('Continuing at section '+(s+1)+'.')}else window.scrollTo(0,0)}
+function nav(view,p,replace){
+  kLeave();
+  R=Object.assign({view},p||{});
+  if(view==='lesson'){const l=LS[R.id];if(!l)return nav('home');if(!R.fmt)R.fmt=S.pref;if(l.c!=='cases'){if(!S.enrolled.includes(l.c))S.enrolled.push(l.c);S.last=R.id}const g=pg(R.id);g.t=Date.now();if(g.done&&P.id!==R.id){g.si=0;g.sec=0}if(D.lid!==R.id){D.draft='';D.lid=R.id}save()}
+  try{history[replace?'replaceState':'pushState'](R,'')}catch(e){}
+  render(true);
+  if(view==='lesson'&&R.fmt==='read')resumeRead();
+}
+function openLesson(id,f,play){
+  if(f!=='read'&&play){if(P.id!==id||P.ended)pLoad(id);queueFrom(id);nav('lesson',{id,fmt:f});if(!P.playing)pPlay()}
+  else nav('lesson',{id,fmt:f})}
+function trackRead(){
+  if(R.view!=='lesson'||R.fmt!=='read'||Date.now()-D.jump<700)return;
+  const l=LS[R.id];if(P.id===l.id&&P.playing)return;
+  const els=$$('.rs');if(!els.length)return;
+  let cur=0;els.forEach((e,i)=>{if(e.getBoundingClientRect().top<innerHeight*.42)cur=i});
+  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=els.length-1;
+  const g=pg(l.id);
+  if(cur!==(g.sec||0)){g.sec=cur;g.si=l._ss[cur];g.max=Math.max(g.max||0,cur);
+    if(P.id===l.id){P.i=g.si;P.pos=l._s[P.i].at;P.ended=false;sync('sent')}
+    save();paintOutline()}
+}
+
+/* ================= actions ================= */
+const A={
+ pref(f){S.pref=f;save();chrome();if(R.view==='home'||R.view==='account')render();toast('Lessons will open in '+FM.find(x=>x.id===f).verb+' mode.')},
+ resume(f){S.pref=f;save();openLesson(heroLesson().id,f,true)},
+ explore(){nav('courses',{tab:'explore'})},
+ tab(t){R.tab=t;try{history.replaceState(R,'')}catch(e){}render()},
+ cat(c){R.cat=c;try{history.replaceState(R,'')}catch(e){}render()},
+ fmt(f){if(R.view!=='lesson'||R.fmt===f)return;R.fmt=f;S.pref=f;save();try{history.replaceState(R,'')}catch(e){}D.anim=true;render();if(f==='read')resumeRead();else window.scrollTo(0,0)},
+ step(id){const f=R.fmt;if(P.playing&&P.id===R.id&&f!=='read'){pLoad(id,0);queueFrom(id);nav('lesson',{id,fmt:f});pPlay()}else nav('lesson',{id,fmt:f})},
+ quickPlay(id){if(P.id===id&&!P.ended){pToggle();return}const l=LS[id];if(!S.enrolled.includes(l.c))S.enrolled.push(l.c);pLoad(id);queueFrom(id);S.last=id;save();render();pPlay();toast('Playing: '+l.title)},
+ playThis(){pLoad(R.id);queueFrom(R.id);render();pPlay()},
+ toggle(){if(P.id)pToggle()},
+ skip(d){if(P.id)pSeek(P.pos+(+d))},
+ secStep(d){if(!P.id)return;const l=LS[P.id],s=l._s[P.i].s;let t=s+(+d);if(+d<0&&P.pos-l._s[l._ss[s]].at>3)t=s;pGo(l._ss[Math.max(0,Math.min(l.secs.length-1,t))])},
+ seekSent(i){if(P.id!==R.id)return;pGo(+i);if(!P.playing)pPlay()},
+ sec(i){i=+i;const l=LS[R.id],g=pg(l.id);
+   if(P.id===l.id)pGo(l._ss[i]);else{g.sec=i;g.si=l._ss[i];g.max=Math.max(g.max||0,i);save()}
+   if(R.fmt==='read'){D.jump=Date.now();const e=$('#rs'+i);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+   paintOutline()},
+ listenFrom(i){const id=R.id;pLoad(id,+i);queueFrom(id);R.fmt='listen';S.pref='listen';save();try{history.replaceState(R,'')}catch(e){}D.anim=true;render();window.scrollTo(0,0);pPlay()},
+ rate(){const o=[0.75,1,1.25,1.5,2];A.setRate(o[(o.indexOf(S.rate)+1)%o.length])},
+ setRate(r){S.rate=+r;save();if(P.playing)speakCur();if(R.view==='listen')render();else sync('state')},
+ sleep(){const o=SLEEP.map(s=>s[0]);A.setSleep(o[(o.indexOf(S.sleep)+1)%o.length])},
+ setSleep(m){S.sleep=m;P.sleepAt=(m==='15'||m==='30')?Date.now()+(+m)*6e4:0;save();if(R.view==='listen')render();else sync('state');toast('Sleep timer: '+SLEEPL[m]+'.')},
+ autoplay(){S.autoplay=!S.autoplay;save();if(R.view==='listen'||R.view==='account')render();else sync('state')},
+ cc(a,b){S.cc=!S.cc;save();const c=$('#cap');if(c)c.hidden=!S.cc;if(R.view==='account')render();else if(b)b.setAttribute('aria-pressed',S.cc)},
+ openPlayer(){if(P.id)nav('lesson',{id:P.id,fmt:'listen'})},
+ closePlayer(){pStop();render()},
+ complete(){const g=pg(R.id);if(g.done){delete g.done;delete g.at;delete g.by;save()}else{markDone(R.id,R.fmt);toast('Lesson marked as complete.')}render()},
+ fs(d){S.fs=Math.max(15,Math.min(23,S.fs+(+d)));save();const a=$('.read');if(a)a.style.setProperty('--fs',S.fs+'px');if(R.view==='account')render()},
+ rfont(){S.rf=S.rf==='sans'?'serif':'sans';save();const y=window.scrollY;render();window.scrollTo(0,y)},
+ saveNote(){const t=(D.draft||'').trim();if(!t)return toast('Write a note first.');S.notes.unshift({lesson:R.id,text:t,when:fmtDate(Date.now())});D.draft='';save();$('#lnotes').innerHTML=lnotes(LS[R.id]);toast('Note saved.')},
+ delNote(i){S.notes.splice(+i,1);save();render()},
+ pick(a){const [qi,oi]=a.split(',').map(Number);(D.quiz[R.id]||(D.quiz[R.id]=[]))[qi]=oi;$('#quiz').outerHTML=quizCard(LS[R.id])},
+ startQuiz(id){D.run={id,i:0,picks:[],items:CO(id).all.filter(l=>l.quiz).flatMap(l=>l.quiz.map(q=>({q,lid:l.id})))};nav('quiz',{id},R.view==='quiz')},
+ qpick(a){D.run.picks[D.run.i]=+a.split(',')[1];render()},
+ qnext(){D.run.i++;render(true)},
+ clearQueue(){S.queue=[];save();render()},
+ unqueue(i){S.queue.splice(+i,1);save();render()},
+ playQueued(i){const id=S.queue[+i];if(!LS[id])return;S.queue=S.queue.slice(+i+1);pLoad(id);S.last=id;save();render();pPlay()},
+ soon(k){toast(SOON[k])},
+ reset(){pStop();try{localStorage.removeItem(KEY)}catch(e){}S=seed();D.quiz={};D.run=null;D.draft='';nav('home');toast('The demo data has been reset.')}
+};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){const p={};if(g.dataset.id)p.id=g.dataset.id;if(g.dataset.fmt)p.fmt=g.dataset.fmt;if(g.dataset.stage)p.stage=g.dataset.stage;nav(g.dataset.go,p);return}
+  const b=e.target.closest('[data-act]');
+  if(b&&!b.disabled){const f=A[b.dataset.act];if(f)f(b.dataset.arg,b)}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='draft')D.draft=t.value;
+  else if(t.id==='xq'){R.q=t.value;$('#results').innerHTML=results();sync('state')}
+  else if(t.dataset.p==='seek'){P.drag=true;$$('[data-p=cur]').forEach(x=>x.textContent=mmss(+t.value))}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.p==='seek'){P.drag=false;if(P.id)pSeek(+t.value)}});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('span[data-act]')){e.preventDefault();e.target.click();return}
+  if(e.code==='Space'&&P.id&&!e.target.closest('button,input,textarea,select,a,[role=button]')){e.preventDefault();pToggle()}});
+$('#search').addEventListener('submit',e=>{e.preventDefault();nav('courses',{tab:'explore',q:$('#q').value.trim()})});
+let rafT=0;
+window.addEventListener('scroll',()=>{if(R.view!=='lesson'||R.fmt!=='read'||rafT)return;rafT=requestAnimationFrame(()=>{rafT=0;trackRead()})},{passive:true});
+window.addEventListener('popstate',e=>{if(e.state&&e.state.view){kLeave();R=e.state;if(R.view==='quiz'&&!D.run)R={view:'practice'};render(true)}});
+
+/* ================= clinical case practice: sample data ================= */
+const EXAMS=[
+ {id:'sca',name:'MRCGP SCA',sub:'Simulated Consultation Assessment',mono:'SCA',cases:['dep','anx','dm','htn','meno','asthma']},
+ {id:'mrcp',name:'MRCP',sub:'Practical clinical examination',mono:'MRCP',cases:['dm','htn','asthma']},
+ {id:'plab2',name:'PLAB Part 2',sub:'Clinical and communication skills',mono:'PLAB',cases:['dep','anx','dm','htn','meno','asthma']},
+ {id:'adult',name:'Adult Nursing NMC OSCE',sub:'Nursing practical examination',mono:'AN',cases:['dm','htn','asthma']},
+ {id:'mh',name:'Mental Health NMC OSCE',sub:'Nursing practical examination',mono:'MH',cases:['dep','anx']},
+ {id:'mid',name:'Midwifery NMC OSCE',sub:'Midwifery practical examination',mono:'MW',cases:['pnd','pregbp']}
+];
+const DATES=['18 January 2027','15 February 2027','22 March 2027'];
+const MODES=[
+ {id:'lecture',name:'Lecture',sub:'Text, audio or video teaching',icon:'book'},
+ {id:'cbd',name:'Case-Based Discussion',sub:'Self-paced questions and model answers',icon:'chat'},
+ {id:'ai',name:'AI Role-Play',sub:'Simulated clinical consultation with assigned roles and timings',icon:'spark'},
+ {id:'human',name:'Human Role-Play',sub:'Practise with another person using roles and timings',icon:'users'},
+ {id:'howto',name:'How To',sub:'Consultation and communication skill notes',icon:'bulb'}
+];
+const TASK='Take a focused history, explore the patient\'s ideas, concerns and expectations, explain what you think is happening and agree a management plan.';
+const CASES={
+ dep:{title:'Depression following bereavement',topic:'Depression',subject:'Mental Health',patient:'Sarah Mitchell, 42',setting:'GP surgery',
+  brief:'Sarah Mitchell, 42, has booked a routine appointment. Her husband died four months ago and she says she has not felt like herself.',
+  info:'Sarah Mitchell is a 42-year-old woman whose husband died four months ago. For the past six weeks she has had persistent low mood, early-morning waking, poor appetite and loss of enjoyment. She is struggling to manage work and home responsibilities. Her sister checks in on her and she lives with her two children.',
+  dx:'Possible depressive episode following bereavement. Differential diagnoses: normal grief reaction, adjustment disorder, bipolar disorder, and physical causes such as thyroid disease or anaemia.',
+  analysis:'Low mood and loss of enjoyment lasting more than two weeks, with an effect on daily functioning, point towards depression rather than grief alone. Screen for suicidal thoughts, previous episodes, mania, alcohol or substance use and physical symptoms before settling on the diagnosis.',
+  explain:'I am very sorry for your loss. From what you have told me, you may be experiencing depression alongside your grief. This is common, it is not a sign of weakness, and there is treatment and support that can help. We can decide together what feels right for you.',
+  mgmt:'Assess immediate safety and severity. Discuss talking therapy and bereavement support, and antidepressant medication where appropriate, using shared decision-making. Agree a follow-up appointment and explain when and how to seek urgent help.',
+  learn:['Core features of depression and how severity is judged','How depression differs from a normal grief reaction','Assessing suicide risk and protective factors','Differential diagnoses and physical causes to exclude','Psychological and pharmacological treatment options','Follow-up and safety-netting'],
+  ask:['Duration and pattern of low mood','Loss of interest or enjoyment','Sleep, appetite, energy and concentration','Effect on work, home and relationships','Thoughts of self-harm or suicide, plans and protective factors','Previous mental health problems, mania, alcohol and drugs','Support at home and from family or friends','Ideas, concerns and expectations'],
+  open:'I haven\'t felt like myself since my husband died. I\'m struggling to cope.',
+  facts:[
+   {k:'husband|died|loss|bereave|happen|how long|when did',t:'My husband died four months ago. I\'ve felt really low for about six weeks now.'},
+   {k:'sleep|wak|night',t:'I wake up around four every morning and can\'t get back to sleep.'},
+   {k:'eat|appetite|weight|food',t:'I\'ve not been eating much. I just don\'t feel hungry.'},
+   {k:'enjoy|interest|hobb|pleasure',t:'I used to love gardening, but I can\'t find any pleasure in it now.'},
+   {k:'suicid|harm|hurt|end your life|safe|worth living',t:'Sometimes life feels pointless, but I have no plans to harm myself. My children keep me going.'},
+   {k:'work|job|cope|coping|manag|day to day',t:'I\'m struggling to keep up with work and the house. Everything feels like too much.'},
+   {k:'support|family|friend|live with|at home|children',t:'My sister checks in on me, and I live with my two children.'},
+   {k:'alcohol|drink|drug|smok',t:'I have a glass of wine some evenings, nothing more than that.'}],
+  ice:{i:'I think this is probably just grief, but it isn\'t getting any easier.',c:'I\'m worried I won\'t be able to look after my children properly.',e:'I was hoping you could tell me whether something could help me feel like myself again.'}},
+ anx:{title:'Generalised anxiety',topic:'Anxiety',subject:'Mental Health',patient:'Daniel Reyes, 29',setting:'GP surgery',
+  brief:'Daniel Reyes, 29, has booked an appointment about constant worrying and poor sleep over the last several months.',
+  info:'Daniel Reyes is a 29-year-old office worker with around eight months of excessive worry about work, money and his health. He feels on edge most days, has muscle tension, tires easily and takes over an hour to fall asleep. He drinks four coffees a day and has started avoiding team meetings.',
+  dx:'Possible generalised anxiety disorder. Differential diagnoses: depression, panic disorder, an overactive thyroid, and the effects of caffeine, alcohol or other substances.',
+  analysis:'Persistent, hard-to-control worry about several areas of life for more than six months, with physical symptoms and an effect on daily functioning, fits generalised anxiety. Ask about panic attacks, low mood, thyroid symptoms, caffeine, alcohol and drugs, and assess risk.',
+  explain:'It sounds as though worry has become difficult to switch off and is affecting your sleep and your work. This pattern is called generalised anxiety. It is common and treatable, and there are several options we can look at together.',
+  mgmt:'Offer information and self-help, discuss cutting down caffeine, and consider talking therapy such as CBT. Discuss medication if symptoms are marked or persist. Check for low mood and risk, agree follow-up and explain when to seek help sooner.',
+  learn:['Features that separate generalised anxiety from everyday worry','Physical conditions and substances that can mimic anxiety','Screening for depression and risk alongside anxiety','Stepped approach: self-help, psychological therapy, medication','Follow-up and safety-netting'],
+  ask:['What the worries are about and how long they have lasted','Physical symptoms such as tension, palpitations and restlessness','Sleep and concentration','Panic attacks and avoidance','Low mood and thoughts of self-harm','Caffeine, alcohol and drug use','Thyroid symptoms and current medication','Ideas, concerns and expectations'],
+  open:'I just can\'t stop worrying about everything, and it\'s wearing me out.',
+  facts:[
+   {k:'how long|when did|start|what about|what kind|what sort',t:'It\'s been about eight months. I worry about work, money, my health. Everything, really.'},
+   {k:'sleep|night',t:'It takes me over an hour to get to sleep because my mind won\'t switch off.'},
+   {k:'physical|tens|muscle|heart|palpit|shak|sweat|body',t:'My shoulders are always tense and I feel on edge most of the day.'},
+   {k:'panic|attack',t:'I don\'t think I\'ve had a panic attack. It\'s more of a constant worry.'},
+   {k:'work|job|meeting|avoid',t:'I\'ve started avoiding team meetings because I\'m afraid I\'ll say something wrong.'},
+   {k:'coffee|caffeine|tea|energy drink',t:'I drink about four coffees a day to keep going.'},
+   {k:'alcohol|drink|drug|smok',t:'A couple of beers at the weekend. No drugs.'},
+   {k:'mood|low|depress|suicid|harm',t:'I don\'t feel depressed, and I\'ve never thought about harming myself. I\'m just exhausted by the worrying.'}],
+  ice:{i:'I wonder if something is physically wrong with me.',c:'I\'m worried I\'ll lose my job if this carries on.',e:'I\'d like to know how to switch the worrying off.'}},
+ dm:{title:'Newly diagnosed type 2 diabetes',topic:'Type 2 diabetes',subject:'Endocrinology',patient:'Amir Khan, 54',setting:'GP surgery',
+  brief:'Amir Khan, 54, has come for the results of blood tests arranged after he reported being thirsty and passing urine more often.',
+  info:'Amir Khan is a 54-year-old taxi driver with three months of thirst, passing urine frequently and tiredness. His HbA1c is raised on two tests. He is overweight, his father had diabetes, and he mostly eats takeaway food during his shifts.',
+  dx:'Type 2 diabetes. Consider type 1 or another form of diabetes if there is rapid weight loss, ketones, or a young and lean patient.',
+  analysis:'Typical symptoms with a raised HbA1c confirmed on repeat testing support type 2 diabetes. Check for features that would suggest a lack of insulin, and assess cardiovascular risk, kidneys, eyes and feet at diagnosis.',
+  explain:'Your tests show that your blood sugar is higher than it should be, which means you have type 2 diabetes. Your body is not using insulin as well as it needs to. It is a common condition, and with changes to food and activity, and medication if needed, it can be well controlled.',
+  mgmt:'Offer structured education and discuss diet, activity and weight. Discuss starting medication in line with current guidance, review blood pressure and cholesterol, and arrange eye screening, a foot check and kidney tests. Mention driving rules where relevant. Agree follow-up.',
+  learn:['How type 2 diabetes is diagnosed and confirmed','Features that suggest another type of diabetes','Lifestyle change and structured education','Principles of starting and reviewing medication','Screening for complications: eyes, kidneys, feet and heart','Driving and occupational considerations'],
+  ask:['Thirst, urine frequency, tiredness and weight change','Diet, activity and occupation','Family history of diabetes and heart disease','Vision, numbness or tingling in the feet','Smoking and alcohol','Other conditions and current medication','Ideas, concerns and expectations'],
+  open:'I\'ve come about my blood test results. The nurse said the doctor needed to talk to me.',
+  facts:[
+   {k:'thirst|urin|toilet|pee|passing water|symptom|how long',t:'For about three months I\'ve been really thirsty and going to the toilet a lot, even at night.'},
+   {k:'tired|energy|fatigue',t:'I\'m tired all the time. I thought it was just the long shifts.'},
+   {k:'weight',t:'My weight hasn\'t really changed. I know I\'m carrying too much.'},
+   {k:'eat|diet|food|meal',t:'I mostly eat takeaways in the cab between jobs.'},
+   {k:'exercise|activ|walk',t:'I sit in the taxi all day, so I don\'t get much exercise.'},
+   {k:'family|father|mother|parent',t:'My father had diabetes. He ended up on insulin.'},
+   {k:'work|job|driv|taxi',t:'I\'m a taxi driver. Will this affect my licence?'},
+   {k:'smok|alcohol|drink',t:'I don\'t smoke and I rarely drink.'},
+   {k:'eye|vision|feet|foot|numb|tingl',t:'My eyesight seems fine, and I\'ve no numbness in my feet.'}],
+  ice:{i:'I thought I was just run down from work.',c:'I\'m worried I\'ll end up on insulin like my father, and about my taxi licence.',e:'I want to know what I need to do to get this under control.'}},
+ htn:{title:'Hypertension review',topic:'Hypertension',subject:'Cardiovascular',patient:'Grace Okafor, 61',setting:'GP surgery',
+  brief:'Grace Okafor, 61, has come to discuss her home blood pressure readings after raised readings in clinic.',
+  info:'Grace Okafor is a 61-year-old retired woman whose clinic blood pressure was raised on three visits. A week of home readings is also raised. She feels well, adds salt to her food, and her mother had a stroke at 70.',
+  dx:'Hypertension, confirmed with home blood pressure readings. Consider a white-coat effect and secondary causes where the history suggests them.',
+  analysis:'Raised clinic readings confirmed by home or ambulatory monitoring establish the diagnosis. Look for damage to the heart, kidneys and eyes, and estimate overall cardiovascular risk to guide treatment.',
+  explain:'Your blood pressure has been consistently higher than we would like. You may feel completely well, but over time high blood pressure raises the risk of heart disease and stroke. The good news is that it can be brought down with lifestyle changes and, if needed, tablets.',
+  mgmt:'Discuss salt, weight, activity and alcohol. Offer medication according to her risk and current guidance. Arrange blood tests, a urine test and an ECG, agree a target and set a review date.',
+  learn:['Measuring blood pressure accurately in clinic and at home','Assessing overall cardiovascular risk','Checking for damage to the heart, kidneys and eyes','Lifestyle measures and when to offer medication','Individual targets and monitoring'],
+  ask:['Symptoms such as headache, chest pain or visual change','Home readings and how they were taken','Salt, diet, activity and weight','Smoking and alcohol','Family history of stroke and heart disease','Current medication and attitude to tablets','Ideas, concerns and expectations'],
+  open:'I\'ve brought my blood pressure readings in, as the nurse asked.',
+  facts:[
+   {k:'feel|symptom|headache|chest|vision|dizz',t:'I feel absolutely fine. No headaches or chest pain.'},
+   {k:'home|reading|monitor|measure',t:'I took readings at home for a week. They were high most days.'},
+   {k:'salt|diet|eat|food',t:'I do add salt to most of my meals.'},
+   {k:'exercise|activ|walk',t:'I walk to the shops, but that\'s about it.'},
+   {k:'smok|alcohol|drink',t:'I\'ve never smoked. I have a small sherry at weekends.'},
+   {k:'family|mother|father|stroke|heart',t:'My mother had a stroke when she was 70.'},
+   {k:'medic|tablet|pill|allerg',t:'I don\'t take any regular tablets, and I\'d rather avoid them if I can.'},
+   {k:'work|job|stress|retire',t:'I\'m retired, and I look after my grandchildren twice a week.'}],
+  ice:{i:'I thought it was only high because I get nervous at the surgery.',c:'I\'m worried about having a stroke like my mother.',e:'I\'d like to try changing my lifestyle before taking tablets, if that\'s possible.'}},
+ meno:{title:'Menopause consultation',topic:'Menopause',subject:'Women\'s Health',patient:'Helen Brooks, 49',setting:'GP surgery',
+  brief:'Helen Brooks, 49, has booked an appointment about hot flushes and poor sleep.',
+  info:'Helen Brooks is a 49-year-old teacher with eight months of hot flushes, night sweats, irregular periods and broken sleep. Her symptoms are affecting her concentration at work. She is unsure whether HRT is safe.',
+  dx:'Perimenopause, diagnosed clinically at her age. Consider thyroid disease, pregnancy and other causes if the picture is not typical.',
+  analysis:'Hot flushes and night sweats with irregular periods in a woman over 45 are enough for a clinical diagnosis without blood tests. Ask about bleeding pattern, contraception, personal and family history relevant to HRT, mood and sleep.',
+  explain:'The symptoms you describe are typical of the time leading up to the menopause, when hormone levels start to change. It is a natural stage of life, but the symptoms can be hard to live with, and there are effective treatments if you would like them.',
+  mgmt:'Discuss lifestyle measures, HRT with its benefits and risks for her individually, and non-hormonal options. Cover contraception, agree a plan she is comfortable with and arrange a review.',
+  learn:['Recognising perimenopause and menopause clinically','When blood tests are and are not needed','Benefits and risks of HRT for the individual','Non-hormonal options','Contraception around the menopause','Review and follow-up'],
+  ask:['Flushes, sweats and how long they have lasted','Bleeding pattern','Sleep, mood and concentration','Effect on work and relationships','Contraception','Personal and family history of breast cancer and blood clots','Ideas, concerns and expectations'],
+  open:'I think I might be going through the menopause, and it\'s really getting me down.',
+  facts:[
+   {k:'flush|sweat|hot|symptom|how long',t:'I\'ve been getting hot flushes and night sweats for about eight months.'},
+   {k:'period|bleed|cycle',t:'My periods are all over the place. Sometimes two months go by with nothing.'},
+   {k:'sleep|night|tired',t:'I wake up drenched most nights, so I\'m exhausted.'},
+   {k:'work|job|teach|concentrat',t:'I\'m a teacher, and I keep losing my thread in the middle of lessons.'},
+   {k:'mood|low|anx|irritab',t:'I\'m more irritable than usual, but I wouldn\'t say I\'m depressed.'},
+   {k:'contracept|sex|partner|pregnan',t:'My husband had a vasectomy years ago.'},
+   {k:'family|breast|cancer|clot|mother',t:'There\'s no breast cancer or blood clots in the family that I know of.'},
+   {k:'smok|alcohol|drink|medic|tablet',t:'I don\'t smoke, and I don\'t take any regular medication.'}],
+  ice:{i:'I assume this is the menopause starting.',c:'I\'ve read that HRT causes breast cancer, and that frightens me.',e:'I\'d like something to help me sleep and cope at work.'}},
+ asthma:{title:'Poorly controlled asthma',topic:'Asthma',subject:'Respiratory',patient:'Tom Evans, 34',setting:'GP surgery',
+  brief:'Tom Evans, 34, has come for an asthma review. He has been asking for reliever inhalers more often.',
+  info:'Tom Evans is a 34-year-old warehouse worker who has had asthma since childhood. He is using his reliever inhaler most days, wakes with a cough twice a week, and often forgets his preventer inhaler. He smokes five cigarettes a day.',
+  dx:'Poorly controlled asthma. Consider poor inhaler technique, missed preventer doses, triggers, and other diagnoses.',
+  analysis:'Frequent reliever use and night symptoms show poor control. Before stepping up treatment, check how regularly he takes his preventer, his inhaler technique, triggers, smoking and exposure at work.',
+  explain:'Needing your reliever most days and waking at night tells us that your asthma is not as well controlled as it could be. The preventer inhaler is what calms the airways down over time, so using it regularly usually makes a big difference.',
+  mgmt:'Check for features that need urgent treatment. Review inhaler technique and regular use, support stopping smoking, adjust treatment in line with guidance and give a written personal asthma action plan. Arrange a review.',
+  learn:['Signs that asthma is poorly controlled','Checking inhaler technique and regular use first','Common triggers, including work and smoking','Stepping treatment up and down','Personal asthma action plans','Recognising an attack that needs urgent care'],
+  ask:['How often the reliever is used','Night symptoms and effect on activity','Preventer use and inhaler technique','Previous attacks and hospital admissions','Smoking, work exposure and other triggers','Allergies and hay fever','Ideas, concerns and expectations'],
+  open:'I keep running out of my blue inhaler, so I thought I should come in.',
+  facts:[
+   {k:'hospital|attack|admi|emergency|ambulance',t:'I haven\'t been in hospital with it since I was a teenager.'},
+   {k:'night|sleep|cough|wak',t:'I wake up coughing a couple of nights a week.'},
+   {k:'preventer|brown|steroid|forget|regular|every day',t:'To be honest, I forget the brown one more often than I take it.'},
+   {k:'reliever|blue|how often|puff',t:'I\'m using the blue inhaler most days now.'},
+   {k:'smok|cigarette|vape',t:'I smoke about five a day. I know I shouldn\'t.'},
+   {k:'work|job|dust|trigger|warehouse|exercise|cold',t:'It\'s worse at work. The warehouse is dusty and cold.'},
+   {k:'pet|allerg|hay',t:'I get hay fever in summer. No pets.'},
+   {k:'technique|spacer|show me|how do you use',t:'Nobody has checked how I use my inhalers for years.'}],
+  ice:{i:'I think the inhalers have just stopped working.',c:'I\'m worried about having a bad attack at work.',e:'I was hoping for a stronger inhaler.'}},
+ pnd:{title:'Low mood after childbirth',topic:'Postnatal depression',subject:'Postnatal Care',patient:'Priya Shah, 31',setting:'Community postnatal visit',
+  brief:'Priya Shah, 31, gave birth to her first baby three weeks ago. She became tearful during a routine postnatal visit.',
+  info:'Priya Shah is 31 and three weeks past the birth of her first baby. She has been tearful most days, feels she is failing as a mother, sleeps poorly even when the baby sleeps and has little appetite. Her partner has returned to work and her family live two hours away.',
+  dx:'Possible postnatal depression. Differential diagnoses: baby blues, which usually settle within two weeks; anxiety; and postpartum psychosis, which is an emergency.',
+  analysis:'Low mood that continues beyond two weeks after the birth, with guilt and loss of enjoyment, suggests postnatal depression rather than baby blues. Ask directly about thoughts of harming herself or the baby and look for any signs of psychosis.',
+  explain:'Many women feel low after having a baby, and it does not mean you are a bad mother. Because this has lasted more than a couple of weeks, it may be postnatal depression. It is common and treatable, and we will make sure you get the right support.',
+  mgmt:'Assess risk to mother and baby. Involve the GP and health visitor, discuss talking therapy and other treatment options, and take her feeding choice into account. Encourage support from her partner and family, arrange early follow-up and explain how to get urgent help.',
+  learn:['Baby blues, postnatal depression and postpartum psychosis','Asking about mood at every postnatal contact','Assessing risk to mother and baby','Referral routes and working with the GP and health visitor','Treatment while breastfeeding','Follow-up and safety-netting'],
+  ask:['Mood, tearfulness and how long it has lasted','Sleep, appetite and energy','Feelings about the baby and feeding','Thoughts of harming herself or the baby','Unusual experiences or beliefs','Previous mental health problems','Support from partner, family and friends','Ideas, concerns and expectations'],
+  open:'I\'m sorry, I don\'t know why I\'m crying. I just can\'t seem to stop.',
+  facts:[
+   {k:'harm|suicid|hurt|safe|thoughts of',t:'I would never hurt my baby or myself. I just feel like a failure.'},
+   {k:'feel|mood|low|tear|cry|how long|when did',t:'I\'ve been tearful most days since about a week after the birth. It\'s been two weeks now.'},
+   {k:'sleep|rest|tired',t:'Even when the baby sleeps, I just lie there awake.'},
+   {k:'eat|appetite|food',t:'I\'m hardly eating. I forget to.'},
+   {k:'baby|bond|feed|breast|bottle',t:'I\'m breastfeeding, but I feel like I\'m doing everything wrong with her.'},
+   {k:'partner|husband|support|family|help|alone',t:'My partner went back to work last week, and my family live two hours away.'},
+   {k:'hear|voice|see things|strange|confus',t:'No, nothing like that.'},
+   {k:'before|previous|history|depress|anx',t:'I had some anxiety at university, but I\'ve never felt like this.'}],
+  ice:{i:'I think I\'m just not cut out to be a mother.',c:'I\'m scared someone will think I can\'t look after my baby.',e:'I just want to feel normal again and enjoy her.'}},
+ pregbp:{title:'Raised blood pressure in pregnancy',topic:'Hypertension in pregnancy',subject:'Antenatal Care',patient:'Emma Lewis, 28',setting:'Antenatal clinic',
+  brief:'Emma Lewis, 28, is 34 weeks into her first pregnancy. Her blood pressure is raised at a routine antenatal check.',
+  info:'Emma Lewis is 28 and 34 weeks into her first pregnancy. Her blood pressure is raised today, having been normal at booking and at every check since. She mentions a headache over the last two days and swelling of her hands.',
+  dx:'Possible pre-eclampsia. Differential diagnosis: pregnancy-related high blood pressure without protein in the urine.',
+  analysis:'New high blood pressure after 20 weeks needs a urine test for protein and a check for symptoms such as headache, visual disturbance, pain under the ribs and sudden swelling. Ask about the baby\'s movements.',
+  explain:'Your blood pressure is higher today than it has been during your pregnancy. Sometimes this is a sign of a condition called pre-eclampsia, so we need to do some further checks today to keep you and your baby safe.',
+  mgmt:'Repeat the blood pressure, test the urine for protein and arrange same-day assessment by the maternity team in line with local guidance. Explain the warning symptoms and who to call, and record the findings.',
+  learn:['Blood pressure and urine checks in routine antenatal care','Symptoms and signs of pre-eclampsia','When same-day assessment is needed','Monitoring the baby\'s wellbeing','Clear escalation and record keeping','Explaining warning symptoms to the woman'],
+  ask:['Headache and visual disturbance','Pain under the ribs or in the upper abdomen','Swelling of hands, feet or face','The baby\'s movements','Previous blood pressure readings in this pregnancy','Past medical and family history','Ideas, concerns and expectations'],
+  open:'Is everything all right? You\'ve taken my blood pressure twice now.',
+  facts:[
+   {k:'headache|head',t:'I\'ve had a headache at the front of my head for two days. Paracetamol hasn\'t really helped.'},
+   {k:'vision|eye|flash|blur|see',t:'I\'ve noticed a few flashing lights today.'},
+   {k:'swell|hand|feet|face|ring',t:'My hands have swollen up. I can\'t get my rings off.'},
+   {k:'pain|tummy|abdom|stomach|rib',t:'No, I\'ve no pain in my tummy.'},
+   {k:'baby|mov|kick',t:'The baby is moving as normal.'},
+   {k:'blood pressure|before|booking|previous|history',t:'My blood pressure has been normal at every check until today.'},
+   {k:'family|mother|sister|mum',t:'My mum had high blood pressure when she was pregnant with me.'},
+   {k:'urine|wee|passing water|toilet',t:'I\'ve not noticed anything different when I pass urine.'}],
+  ice:{i:'I thought the headache was just tiredness.',c:'I\'m worried something is wrong with the baby.',e:'I\'d like to know whether I can go home after this.'}}
+};
+const SKILLS=[
+ {id:'ice',title:'How to Explore ICE',sum:'ICE stands for Ideas, Concerns and Expectations. Exploring all three shows the patient that you are interested in their view, and often reveals the real reason they came.',
+  steps:['Ask what the patient thinks is going on (ideas).','Ask what worries them most (concerns).','Ask what they were hoping for from today (expectations).','Acknowledge each answer and return to it when you explain and plan.'],
+  say:['Have you had any thoughts about what might be causing this?','Is there anything in particular that is worrying you?','What were you hoping we could do for you today?'],
+  avoid:['Asking all three as one rushed question.','Moving on without acknowledging the answer.']},
+ {id:'dx',title:'How to Explain the Diagnosis',linked:true,sum:'Choose a case to see a patient-friendly explanation of its diagnosis.',
+  steps:['Check what the patient already knows or suspects.','Name the diagnosis in plain words and avoid jargon.','Link it to the symptoms the patient described.','Pause, check understanding and invite questions.']},
+ {id:'sign',title:'How to Signpost',sum:'Signposting tells the patient what you are about to do and why. It gives the consultation a clear structure and prepares the patient for sensitive questions.',
+  steps:['Say what you will cover next.','Give a short reason.','Ask permission before sensitive topics.','Signal each change of topic.'],
+  say:['I\'d like to ask a few questions about your symptoms, and then we can talk about what might help.','Some of my next questions are quite personal. I ask everyone these. Is that all right?','Now that I understand what has been happening, let me explain what I think is going on.'],
+  avoid:['Jumping between topics without warning.']},
+ {id:'sum',title:'How to Summarise',sum:'A summary shows you have listened, lets the patient correct anything you have misunderstood, and gives you a moment to think about what to ask next.',
+  steps:['Pick out the key points in the patient\'s own words.','Keep it to two or three sentences.','Check you have it right.','Invite the patient to add anything you have missed.'],
+  say:['So, to make sure I\'ve understood: you have been feeling ... Have I got that right?','Is there anything important that I\'ve left out?'],
+  avoid:['Repeating the whole history back.','Adding your own interpretation as if the patient had said it.']},
+ {id:'safe',title:'How to Safety-Net',sum:'Safety-netting tells the patient what to expect, which symptoms mean they should seek help, and exactly how and when to do it.',
+  steps:['Explain what you expect to happen and over what time.','Name the specific warning symptoms.','Say who to contact and how quickly.','Check the patient has understood and can act on it.'],
+  say:['If you notice any of these symptoms, please contact us the same day.','If things are not improving in two weeks, I\'d like to see you again.','Can I check what you would do if that happened?'],
+  avoid:['Vague advice such as "come back if it gets worse".']},
+ {id:'emp',title:'How to Demonstrate Empathy',sum:'Empathy means recognising how the patient feels and letting them know you have noticed. It builds trust and often helps the patient to say more.',
+  steps:['Listen and notice what the patient says and how they say it.','Name the feeling you have picked up.','Allow a pause. You do not need to fill the silence.','Avoid assuming you know exactly how they feel.'],
+  say:['That sounds really difficult.','I can see this has been weighing on you.','Take your time.'],
+  avoid:['"I know exactly how you feel."','Moving straight to the next clinical question after bad news.']},
+ {id:'mgmt',title:'How to Explain Management',sum:'A clear management explanation sets out the options, involves the patient in the decision and ends with an agreed plan and follow-up.',
+  steps:['Outline the options, including doing nothing where that is reasonable.','Explain the benefits and downsides of each in plain language.','Ask what matters to the patient and agree the plan together.','Confirm follow-up and safety-net.'],
+  say:['There are a few ways we could approach this. Shall I go through them?','What matters most to you when we choose between these?','So the plan we\'ve agreed is ... Does that sound right?'],
+  avoid:['Presenting only one option.','Using drug names and doses without explaining what they are for.']}
+];
+const QS=[
+ {short:'History',q:'What relevant history would you take from this patient?'},
+ {short:'Diagnosis and explanation',q:'What is the most likely diagnosis, and how would you explain it to the patient?'},
+ {short:'Management',q:'How would you assess and manage this patient?'}
+];
+const SOFT=['Introduces self and confirms the patient\'s identity','Uses open questions and listens without interrupting','Explores ideas, concerns and expectations','Explains in plain language and checks understanding','Agrees a plan with the patient and safety-nets'];
+const ROLES=[
+ {id:'Candidate',sub:'You lead the consultation',icon:'user'},
+ {id:'Patient',sub:'You play the patient from a brief',icon:'chat'},
+ {id:'Examiner',sub:'You observe and mark',icon:'check'}
+];
+const PHASE=['Reading','Practice','Feedback'];
+/* ================= clinical case practice: the four-step journey ================= */
+Object.assign(ICON,{book:ICON.courses,video:ICON.watch,text:ICON.read,audio:ICON.listen,
+ chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ spark:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.6.2 4.5 1.8 4.5 4.4"/>',
+ bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ grid:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ send:'<path d="M4 12l16-8-6 16-3-7z"/>',
+ vol:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6"/>',
+ mute:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9l4 6M21 9l-4 6"/>',
+ rec:'<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/>',
+ swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ replay:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/>'});
+const K={exam:null,mode:null,format:'text',role:'Candidate',times:[3,12,10],skill:null,way:null,group:null,caseId:null,cbd:null,rp:null};
+let kTimer=0,kRecog=null,kRec=null,kStream=null;
+/* each case lecture is also a lesson, so Lecture mode uses the same Read, Listen and Watch rooms */
+const CASEC={id:'cases',mono:'CASE',title:'Clinical case practice',cat:'med',c1:'#0e4f3e',c2:'#2a9070',blurb:'',learn:[],mods:[{t:'Lecture',ls:[]}],all:[]};
+Object.keys(CASES).forEach((id,n)=>{const c=CASES[id],l={id:'case-'+id,title:c.title,c:'cases',m:0,n,secs:[
+  {h:'Relevant Patient Information and History',p:[c.info]},{h:'Diagnosis',p:[c.dx]},{h:'Explanation and Analysis of the Diagnosis',p:[c.analysis]},
+  {h:'Patient-Friendly Explanation',p:['> '+c.explain]},{h:'Management',p:[c.mgmt]},{h:'General Learning Points: '+c.topic,pts:c.learn}]};
+  prep(l);LS[l.id]=l;CASEC.all.push(l);CASEC.mods[0].ls.push(l)});
+const kEX=()=>EXAMS.find(e=>e.id===K.exam),kMODE=()=>MODES.find(m=>m.id===K.mode),kSK=()=>SKILLS.find(s=>s.id===K.skill),kC=()=>CASES[K.caseId],kRP=()=>K.mode==='ai'||K.mode==='human';
+function kGroups(){const e=kEX();if(!e)return[];
+  if(K.way==='date')return DATES.map((d,k)=>({label:d,cases:e.cases.filter((_,j)=>j%3===k||(j+1)%3===k)}));
+  return [...new Set(e.cases.map(id=>CASES[id].subject))].map(s=>({label:s,cases:e.cases.filter(id=>CASES[id].subject===s)}))}
+const kG=()=>kGroups()[K.group];
+const KEXAM={plab2:'plab2',sca:'sca',nmc:'adult'};
+const KSTEP={exam:1,mode:2,format:2,setup:2,skills:2,skill:2,way:3,groups:3,list:4,cbd:4,rp:4,explain:4,lecture:4};
+const KV={};
+function kStage(){let st=R.stage||'exam';if(!KV[st])st='exam';
+  if(st!=='exam'&&!K.exam)return'exam';
+  if(st!=='exam'&&st!=='mode'&&!K.mode)return'mode';
+  if(st==='skill'&&!K.skill)return'skills';
+  if(st==='groups'&&!K.way)return'way';
+  if(['list','cbd','rp','explain'].includes(st)&&(!K.way||K.group==null))return'way';
+  if(['cbd','rp','explain'].includes(st)&&!K.caseId)return'list';
+  if((st==='cbd'&&!K.cbd)||(st==='rp'&&!K.rp))return'list';
+  return st}
+function kGo(stage){nav('cases',{stage})}
+function kLeave(){clearInterval(kTimer);kTimer=0;kPauseRP();if(R.view==='cases'&&!P.playing)hush();if(kRecog){try{kRecog.abort()}catch(e){}}kStopRec()}
+function kCrumbs(st){const it=[{l:'Case practice',stage:'exam'}];
+  if(st==='lecture'&&(!K.exam||!K.mode||!K.way||K.group==null||!K.caseId))return it.concat([{l:LS[R.id].title}]);
+  if(st==='exam')return it;
+  it.push({l:kEX().name,stage:'mode'});if(st==='mode')return it;
+  const cfg={lecture:'format',ai:'setup',human:'setup',howto:'skills',cbd:'way'}[K.mode];let t=kMODE().name;
+  if(kRP()&&st!=='setup')t+=' · '+K.role;
+  it.push({l:t,stage:cfg});if(st===cfg)return it;
+  if(K.mode==='howto'){it.push({l:kSK().title,stage:'way'});if(st==='skill'||st==='way')return it}
+  else if(st==='way'){it.push({l:'Date or Subject'});return it}
+  it.push({l:K.way==='date'?'According to Exam Date':'Subject Wise',stage:'groups'});if(st==='groups')return it;
+  it.push({l:kG().label,stage:'list'});if(st==='list')return it;
+  it.push({l:kC().title});return it}
+function kSteps(st){const cur=KSTEP[st],off=st==='skill',L=['Examination','Study mode','Date or subject','Case'],to=['exam','mode','way'];
+  return `<ol class="steps" aria-label="Steps">${L.map((l,i)=>{const n=i+1,done=n<cur,cls=off&&n>2?'off':n===cur?'cur':done?'done':'',inner=`<span class="n">${done?ic('check',14):n}</span><span class="lbl">${l}</span>`;
+    return `<li class="${n===cur?'at':''}">${done?`<button class="sp ${cls}" data-go="cases" data-stage="${to[i]}" title="Go back to step ${n}">${inner}</button>`:`<span class="sp ${cls}"${n===cur?' aria-current="step"':''}>${inner}</span>`}</li>`}).join('')}</ol>`}
+function kopt(act,arg,o){return `<button class="opt ${o.sel?'sel':''}" data-act="${act}" data-arg="${esc(arg)}"${o.sel!=null?` aria-pressed="${!!o.sel}"`:''}><span class="ico">${o.mono?esc(o.mono):ic(o.icon,22)}</span><span class="txt"><b>${esc(o.t)}${o.badge?` <span class="tag ok">${esc(o.badge)}</span>`:''}</b>${o.s?`<small>${esc(o.s)}</small>`:''}</span>${o.sel?ic('check',20):o.sel===false?'':ic('chev',18)}</button>`}
+const kHead=(t,lead)=>`<div class="pagehead"><div><h1>${esc(t)}</h1>${lead?`<p>${lead}</p>`:''}</div></div>`;
+const kCaseHead=()=>{const c=kC();return `<div class="lhead"><span class="eyebrow">${esc(kEX().name)} · ${esc(kMODE().name)}</span><h1>${esc(c.title)}</h1><p class="hint" style="margin-top:4px">${esc(c.patient)} · ${esc(c.setting)}</p></div>`};
+const kFoot=noCase=>`<div class="kfoot">${noCase?'':`<button class="btn line" data-act="kAnother">${ic('list',17)}Choose Another Case</button>`}<button class="btn line" data-act="kChMode">${ic('swap',17)}Change Mode of Study</button><button class="btn line" data-act="kMain">${ic('home',17)}Back to Main Menu</button></div>`;
+const kList=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+
+KV.exam=()=>kHead('Select the Examination','Choose the practical examination you are preparing for.')+`<div class="g2">${EXAMS.map(e=>kopt('kExam',e.id,{mono:e.mono,t:e.name,s:e.sub})).join('')}</div>`;
+KV.mode=()=>kHead('Choose How You Would Like to Study','Pick one study mode. You can change it later without losing your examination.')+MODES.map(m=>kopt('kMode',m.id,{icon:m.icon,t:m.name,s:m.sub})).join('');
+KV.format=()=>kHead('Choose Lecture Format','All three formats teach the same lecture. You can switch inside the lecture too.')+
+  `<div class="g3">${[['text','Text Lecture','Read structured notes at your own pace.'],['audio','Audio Lecture','Listen and follow the transcript.'],['video','Video Lecture','Watch the slides with captions.']].map(f=>kopt('kFmt',f[0],{icon:f[0],t:f[1],s:f[2]})).join('')}</div>`;
+KV.setup=()=>{const tot=K.times.reduce((a,b)=>a+b,0);
+  return kHead('Assign Roles and Set Timings',K.mode==='ai'?'Choose your role. The AI takes the other roles.':'Choose your role and agree the other roles with your practice partner.')+
+  `<div class="subh" style="margin-top:0">Your role</div><div class="g3">${ROLES.map(r=>kopt('kRole',r.id,{icon:r.icon,t:r.id,s:r.sub,sel:K.role===r.id})).join('')}</div>
+   <div class="subh">Timings</div><div class="panel">
+   ${[['Reading time','Preparation and case notes'],['Practice time','The consultation'],['Feedback time','Discussion and assessment']].map((t,i)=>`<div class="trow"><label for="kt${i}">${t[0]}<small>${t[1]}</small></label>
+     <div class="tnum"><button class="tbtn" data-act="kTime" data-arg="${i},-1" aria-label="Decrease ${t[0]}">&minus;</button><input id="kt${i}" data-ktime="${i}" type="number" inputmode="numeric" min="0" max="180" step="1" value="${K.times[i]}"><button class="tbtn" data-act="kTime" data-arg="${i},1" aria-label="Increase ${t[0]}">+</button><span class="hint">min</span></div></div>`).join('')}
+   <div class="row between" style="margin-top:14px"><b>Total session duration</b><b>${tot} minutes</b></div>
+   <div class="tot">${K.times.map((t,i)=>t?`<i class="t${i+1}" style="flex:${t} 0 0"></i>`:'').join('')}</div>
+   <div class="leg">${PHASE.map((p,i)=>`<span><i class="t${i+1}"></i>${p} ${K.times[i]} min</span>`).join('')}</div></div>
+   <button class="btn" style="width:100%;margin-top:14px" data-act="kSetupNext">Continue</button>`};
+KV.skills=()=>kHead('How To','Choose a consultation skill to study.')+SKILLS.map(s=>kopt('kSkill',s.id,{icon:'bulb',t:s.title,s:s.linked?'Shows the explanation for a case you choose':'Preset skill note',badge:s.linked?'Uses a case':''})).join('');
+KV.skill=()=>{const s=kSK();return kHead(s.title,esc(s.sum))+`<div class="kcase"><div class="panel"><h3>Steps</h3><ol style="margin-top:8px">${s.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+  <div class="panel" style="margin-top:12px"><h3>Useful phrases</h3>${s.say.map(x=>`<div class="quote">${esc(x)}</div>`).join('')}</div>
+  <div class="panel" style="margin-top:12px"><h3>Avoid</h3>${kList(s.avoid)}</div></div>
+  <div class="kfoot"><button class="btn line" data-go="cases" data-stage="skills">${ic('list',17)}Choose Another Skill</button><button class="btn line" data-act="kChMode">${ic('swap',17)}Change Mode of Study</button><button class="btn line" data-act="kMain">${ic('home',17)}Back to Main Menu</button></div>`};
+KV.way=()=>kHead('Choose the Way You Want to Study','Find your case by examination date or by subject.')+`<div class="g2">${kopt('kWay','date',{icon:'cal',t:'According to Exam Date',s:'Pick an examination date to see its cases'})}${kopt('kWay','subject',{icon:'grid',t:'Subject Wise',s:'Pick a clinical subject to see its cases'})}</div>`;
+KV.groups=()=>{const d=K.way==='date';
+  return kHead(d?'Choose the Exam Date':'Choose the Subject',d?`Dates for ${esc(kEX().name)}. <span class="tag">Sample dates</span>`:`Subjects for ${esc(kEX().name)}.`)+
+  `<div class="seg" style="max-width:420px;margin-bottom:14px" role="group" aria-label="Way to study"><button data-act="kSway" data-arg="date" aria-pressed="${d}">According to Exam Date</button><button data-act="kSway" data-arg="subject" aria-pressed="${!d}">Subject Wise</button></div>`+
+  kGroups().map((g,i)=>kopt('kGroup',i,{icon:d?'cal':'grid',t:g.label,s:`${g.cases.length} case${g.cases.length===1?'':'s'}`})).join('')};
+KV.list=()=>{const g=kG();return kHead('Choose the Case',`${esc(g.label)} · ${g.cases.length} case${g.cases.length===1?'':'s'}. The case opens in ${esc(kMODE().name)}.`)+g.cases.map(id=>{const c=CASES[id];return kopt('kCase',id,{icon:kMODE().icon,t:c.title,s:`${c.subject} · ${c.patient}`})}).join('')};
+
+/* case-based discussion */
+function kModel(i,c){return i===0?kList(c.ask):i===1?`<p>${esc(c.dx)}</p><div class="quote">${esc(c.explain)}</div>`:`<p>${esc(c.mgmt)}</p>`}
+KV.cbd=()=>{const c=kC(),D2=K.cbd,q=D2.q,any=D2.done.some(Boolean);let body;
+  const pair=i=>`<div class="two"><div class="panel soft"><b>Your answer</b><p class="pre" style="margin-top:6px">${D2.done[i]?esc(D2.ans[i]||'(voice answer only)'):'<span class="hint">Not answered yet</span>'}</p>${D2.clip[i]?`<audio controls src="${D2.clip[i]}" style="width:100%;margin-top:8px"></audio>`:''}</div><div class="panel"><b>Model answer</b> <span class="tag">Sample</span><div style="margin-top:6px">${kModel(i,c)}</div></div></div>`;
+  if(q===3)body=QS.map((x,i)=>`<h3 style="margin:16px 0 8px">${i+1}. ${esc(x.q)}</h3>${pair(i)}`).join('');
+  else if(!D2.done[q])body=`<h3>${esc(QS[q].q)}</h3><label class="vh" for="kans">Your answer</label><textarea id="kans" data-kb="cbd.ans.${q}" placeholder="Type your answer here. There is no time limit." style="margin-top:10px;min-height:130px">${esc(D2.ans[q])}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="kDictAns">${ic('mic',16)}Dictate</button><button class="btn ghost sm" data-act="kRecord">${ic('rec',16)}${D2.rec?'Stop recording':'Record voice answer'}</button></div>
+    <p class="hint" id="kstatus" style="margin-top:8px">Dictation and voice recording need microphone permission. You can always type instead.</p>
+    ${D2.clip[q]?`<audio controls src="${D2.clip[q]}" style="width:100%;margin-top:8px"></audio>`:''}
+    <button class="btn" style="width:100%;margin-top:14px" data-act="kSubmit">Submit Answer</button>`;
+  else body=`<h3 style="margin-bottom:10px">${esc(QS[q].q)}</h3>${pair(q)}<div class="row" style="margin-top:14px"><button class="btn ghost" data-act="kEditAns">${ic('edit',16)}Edit my answer</button><button class="btn" data-act="kQ" data-arg="${q+1}">${q<2?'Next Question':'Review All Answers'}</button></div>`;
+  return kCaseHead()+`<div class="panel soft"><h3>Case notes</h3><p style="margin-top:6px">${esc(c.brief)}</p><p class="hint" style="margin-top:6px">Self-paced. No timer.</p></div>
+   <div class="qtabs" role="group" aria-label="Questions">${QS.map((x,i)=>`<button class="chip" data-act="kQ" data-arg="${i}" aria-pressed="${q===i}">${D2.done[i]?ic('check',14):i+1+'.'} ${x.short}</button>`).join('')}<button class="chip" data-act="kQ" data-arg="3" aria-pressed="${q===3}" ${any?'':'disabled'}>Review</button></div>
+   <div class="kcase">${body}</div>`+kFoot()};
+
+/* role-play */
+function kBrief(role){const c=kC(),r=K.rp;
+  if(role==='Candidate')return `<div class="panel kcase"><h3 style="margin-bottom:8px">Candidate instructions</h3><p><b>Where you are:</b> ${esc(c.setting)}</p><p><b>Who the patient is:</b> ${esc(c.patient)}</p><p>${esc(c.brief)}</p><p><b>What you must do:</b> ${esc(TASK)}</p></div>`;
+  if(role==='Patient')return `<div class="panel kcase"><h3 style="margin-bottom:8px">Patient brief</h3><p>You are ${esc(c.patient)}. Stay in role and only give details when you are asked.</p><p><b>Your opening line</b></p><div class="quote">${esc(c.open)}</div><p><b>What you can say when asked</b></p>${kList(c.facts.map(f=>f.t))}<p><b>Your ideas, concerns and expectations</b></p>${kList([c.ice.i,c.ice.c,c.ice.e])}</div>`;
+  const chk=(k,t)=>`<label class="chk"><input type="checkbox" data-kchk="${k}" ${r.ticks[k]?'checked':''}><span>${esc(t)}</span></label>`;
+  return `<div class="panel kcase"><h3>Examiner marking guide</h3><p class="hint" style="margin:4px 0 10px">For practice feedback only. This is not an official examination result.</p><p><b>Data gathering</b></p>${c.ask.map((t,i)=>chk('a'+i,t)).join('')}
+   <p style="margin-top:14px"><b>Expected diagnosis</b></p><p>${esc(c.dx)}</p><p><b>Expected management</b></p><p>${esc(c.mgmt)}</p><p><b>Interpersonal skills</b></p>${SOFT.map((t,i)=>chk('s'+i,t)).join('')}</div>`}
+const kMsgs=()=>K.rp.msgs.map(m=>`<div class="msg ${m[0]==='You'?'me':''}"><small>${esc(m[0])}</small>${esc(m[1])}</div>`).join('');
+function kRpBody(){const c=kC(),r=K.rp,ai=K.mode==='ai',p=r.phase,name=c.patient.split(',')[0],ini=name.split(' ').map(w=>w[0]).join('');
+  const viewer=ai?'':`<div class="row between" style="margin-bottom:12px"><div class="seg" role="group" aria-label="Brief to show">${ROLES.map(x=>`<button data-act="kVrole" data-arg="${x.id}" aria-pressed="${r.vrole===x.id}">${x.id}${x.id===K.role?' (you)':''}</button>`).join('')}</div><span class="hint">Pass the device to show a partner their brief.</span></div>`;
+  if(p===0)return viewer+kBrief(ai?K.role:r.vrole);
+  if(p===1){
+    if(ai&&K.role==='Candidate')return `<div class="row between"><div class="seg" role="group" aria-label="Consultation type"><button data-act="kCall" data-arg="tel" aria-pressed="${r.call==='tel'}">${ic('phone',16)}Telephone</button><button data-act="kCall" data-arg="video" aria-pressed="${r.call==='video'}">${ic('watch',16)}Video</button></div>
+      <button class="btn ghost sm" data-act="kSound">${ic(r.sound?'vol':'mute',16)}Patient voice ${r.sound?'on':'off'}</button></div>
+      <div class="kstage ${r.call==='video'?'vid':''}"><div class="kav">${esc(ini)}</div><div><b>${esc(name)}</b><small>${r.call==='tel'?'Telephone consultation in progress':'Video consultation · patient video placeholder'}</small></div></div>
+      <div class="msgs" id="kmsgs" aria-live="polite">${kMsgs()}</div>
+      <div class="sayrow"><input id="ksay" data-kb="rp.draft" value="${esc(r.draft)}" placeholder="Type what you would say to the patient" aria-label="Your message to the patient"><button class="ibtn" data-act="kDictSay" aria-label="Dictate">${ic('mic',18)}</button><button class="btn" data-act="kSend">${ic('send',17)}Send</button></div>
+      <p class="hint" id="kstatus" style="margin-top:8px"><span class="tag">Preview</span> Scripted patient replies. Live AI conversation, voice and video are not connected yet.</p>`;
+    return viewer+(ai?`<div class="panel soft" style="margin-bottom:12px"><span class="tag">Preview</span> In the finished product the AI plays the other roles. This preview shows your brief and the timer.</div>`:'')+kBrief(ai?K.role:r.vrole)}
+  const tr=r.msgs.length?`<div class="subh">Consultation transcript</div><div class="msgs">${kMsgs()}</div>`:'';
+  if(p===2)return (ai?`<div class="panel soft" style="margin-bottom:12px"><span class="tag">Preview</span> AI feedback is not connected yet. Use the marking guide below to review the consultation yourself.</div>`
+     :`<div class="panel soft kcase" style="margin-bottom:12px"><h3 style="margin-bottom:6px">Discuss together</h3>${kList(['What went well?','Which questions were missed?','Was the explanation clear to the patient?','What would you do differently next time?'])}</div>`)+kBrief('Examiner')+tr;
+  const n=Object.values(r.ticks).filter(Boolean).length;
+  return `<div class="panel soft"><h3>Session complete</h3><p style="margin:6px 0">${esc(c.title)} · ${esc(K.role)} · ${K.times.join(' / ')} minutes</p><p>Marking guide: ${n} of ${c.ask.length+SOFT.length} points ticked.</p><button class="btn ghost sm" style="margin-top:10px" data-act="kAgain">${ic('replay',16)}Practise This Case Again</button></div>`+tr}
+KV.rp=()=>{const r=K.rp,p=r.phase,ai=K.mode==='ai',skip=p===0?'Start Practice Now':p===1?(ai&&K.role==='Candidate'?'End Consultation':'Finish Practice'):'Finish Feedback';
+  return kCaseHead()+`<div class="phases">${PHASE.map((n,i)=>`<div class="${i===p?'on':i<p?'past':''}">${i<p?ic('check',14):''}${n} · ${K.times[i]} min</div>`).join('')}</div>
+   ${p<3?`<div class="panel" style="margin-bottom:12px"><div class="ktimer"><div><span class="eyebrow">${PHASE[p]} time${r.running?'':' · paused'}</span><div class="clock" id="kclock">${mmss(r.left)}</div></div>
+     <div class="row"><button class="btn ghost sm" data-act="kPause">${ic(r.running?'pause':'play',16)}${r.running?'Pause':'Resume'}</button><button class="btn sm" data-act="kSkip">${skip}</button></div><div class="kbar"><i id="kbar"></i></div></div></div>`:''}`+kRpBody()+kFoot()};
+function kNewRP(){K.rp={phase:0,left:K.times[0]*60,end:0,running:false,call:'tel',sound:true,msgs:[],draft:'',used:{},ticks:{},vrole:K.role}}
+function kSay(t){if(!K.rp.sound||!canSpeak)return;if(P.playing)pPause();try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+function kStartPhase(p){const r=K.rp;clearInterval(kTimer);kTimer=0;while(p<3&&K.times[p]===0)p++;r.phase=p;
+  if(p<3){r.left=K.times[p]*60;r.end=Date.now()+r.left*1000;r.running=true}else r.running=false;
+  if(p===1&&K.mode==='ai'&&K.role==='Candidate'&&!r.msgs.length){const c=kC();r.msgs.push([c.patient.split(',')[0],c.open]);kSay(c.open)}
+  render()}
+function kPaintClock(){const r=K.rp,c=$('#kclock'),b=$('#kbar');if(c)c.textContent=mmss(r.left);if(b){const tot=K.times[r.phase]*60;b.style.width=(tot?100*(tot-r.left)/tot:0)+'%'}}
+function kTick(){const r=K.rp;if(!r||R.view!=='cases'||!r.running)return;r.left=Math.max(0,Math.ceil((r.end-Date.now())/1000));kPaintClock();
+  if(r.left===0){const was=PHASE[r.phase];kStartPhase(r.phase+1);toast(was+' time is up.')}}
+function kPauseRP(){const r=K.rp;if(r&&r.running&&r.phase<3){r.left=Math.max(0,Math.ceil((r.end-Date.now())/1000));r.running=false}}
+function kReply(text){const c=kC(),r=K.rp;
+  if(/what do you think|any (idea|thought)|your own thoughts|might be causing|what.*going on/i.test(text))return c.ice.i;
+  if(/worr(y|ies|ied|ying) you|concern|most worried|afraid of|scar/i.test(text))return c.ice.c;
+  if(/hoping|expect|what would you like|help you today|looking for|want from/i.test(text))return c.ice.e;
+  for(let i=0;i<c.facts.length;i++)if(new RegExp(c.facts[i].k,'i').test(text)){r.used[i]=1;return c.facts[i].t}
+  if(/tell me more|anything else|go on|what else|describe|how are you|what brings|how can i help/i.test(text)){const i=c.facts.findIndex((f,j)=>!r.used[j]);if(i>=0){r.used[i]=1;return c.facts[i].t}return "I think that's everything."}
+  if(/therap|counsel|medic|tablet|treat|refer|plan|follow|test|option|suggest|recommend/i.test(text))return "That sounds sensible. I'm happy to go with that.";
+  if(/thank|bye|take care/i.test(text))return 'Thank you for your help.';
+  if(/\b(hello|hi|good (morning|afternoon)|my name)\b/i.test(text))return 'Hello. Thank you for seeing me.';
+  return 'Sorry, could you ask me that in a different way?'}
+KV.explain=()=>{const c=kC(),s=kSK();return kCaseHead()+`<div class="kcase"><div class="panel"><h3 style="margin-bottom:6px">Diagnosis</h3><p>${esc(c.dx)}</p></div>
+  <div class="panel" style="margin-top:12px"><h3>What to say to the patient</h3><div class="quote">${esc(c.explain)}</div></div>
+  <div class="panel soft" style="margin-top:12px"><h3 style="margin-bottom:6px">How to deliver it</h3><ol>${s.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>`+kFoot()};
+V.cases=()=>{const st=kStage();return kSteps(st)+KV[st]()};
+function kAfter(){if(R.view!=='cases')return;const m=$('#kmsgs');if(m)m.scrollTop=m.scrollHeight;
+  if(kStage()==='rp'&&K.rp.phase<3){kPaintClock();if(K.rp.running&&!kTimer)kTimer=setInterval(kTick,250)}}
+function kStatus(t){const e=$('#kstatus');if(e)e.textContent=t}
+function kSet(p,v){const k=p.split('.');let o=K;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+function kDictate(sel,path){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return kStatus('Dictation is not available in this browser. Please type instead.');
+  try{if(kRecog)kRecog.abort();kRecog=new SR();kRecog.lang='en-GB';
+    kRecog.onresult=e=>{const el=$(sel);if(!el)return;el.value=(el.value?el.value+' ':'')+e.results[0][0].transcript;kSet(path,el.value);kStatus('Dictation added. You can edit the text.')};
+    kRecog.onerror=()=>kStatus('Dictation could not start. Check microphone permission, or type instead.');kRecog.start();kStatus('Listening. Speak now.')}catch(e){kStatus('Dictation could not start. Please type instead.')}}
+function kStopRec(){if(kRec&&kRec.state==='recording')kRec.stop();if(kStream)kStream.getTracks().forEach(t=>t.stop());kStream=null}
+async function kRecord(){const D2=K.cbd,q=D2.q;if(kRec&&kRec.state==='recording'){kRec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder)return kStatus('Voice recording is not available in this browser. Please type instead.');
+  try{kStream=await navigator.mediaDevices.getUserMedia({audio:true});kRec=new MediaRecorder(kStream);const chunks=[];kRec.ondataavailable=e=>chunks.push(e.data);
+    kRec.onstop=()=>{if(kStream)kStream.getTracks().forEach(t=>t.stop());kStream=null;D2.rec=false;D2.clip[q]=URL.createObjectURL(new Blob(chunks,{type:kRec.mimeType}));if(R.view==='cases'&&K.cbd===D2){render();kStatus('Recording ready. Press Submit Answer when you are happy.')}};
+    kRec.start();D2.rec=true;render();kStatus('Recording. Press Stop recording when you have finished.')}catch(e){kStatus('Recording could not start. Check microphone permission, or type instead.')}}
+Object.assign(A,{
+ kStart(id){K.exam=id;K.way=null;K.group=null;kGo('mode')},
+ kExam(id){K.exam=id;K.way=null;K.group=null;kGo('mode')},
+ kMode(id){K.mode=id;K.skill=null;K.way=null;K.group=null;kGo({lecture:'format',cbd:'way',ai:'setup',human:'setup',howto:'skills'}[id])},
+ kFmt(f){K.format=f;kGo('way')},
+ kRole(r){K.role=r;render()},
+ kTime(a){const [i,d]=a.split(',').map(Number);K.times[i]=Math.min(180,Math.max(0,K.times[i]+d));render()},
+ kSetupNext(){if(K.times[1]<1)return toast('Practice time must be at least 1 minute.');kGo('way')},
+ kSkill(id){K.skill=id;kGo(kSK().linked?'way':'skill')},
+ kWay(w){K.way=w;K.group=null;kGo('groups')},
+ kSway(w){K.way=w;K.group=null;render()},
+ kGroup(i){K.group=+i;kGo('list')},
+ kCase(id){K.caseId=id;
+   if(K.mode==='lecture')nav('lesson',{id:'case-'+id,fmt:{text:'read',audio:'listen',video:'watch'}[K.format]});
+   else if(K.mode==='cbd'){K.cbd={q:0,ans:['','',''],done:[false,false,false],clip:[null,null,null],rec:false};kGo('cbd')}
+   else if(kRP()){kLeave();kNewRP();kGo('rp');kStartPhase(0)}
+   else kGo('explain')},
+ kAnother(){kGo('list')},
+ kChMode(){kGo('mode')},
+ kMain(){kGo('exam')},
+ kQ(i){kStopRec();K.cbd.q=+i;render()},
+ kDictAns(){kDictate('#kans','cbd.ans.'+K.cbd.q)},
+ kRecord(){kRecord()},
+ kSubmit(){const d=K.cbd;if(d.rec)return kStatus('Stop the recording before you submit.');if(!d.ans[d.q].trim()&&!d.clip[d.q])return kStatus('Type an answer or record a voice answer first.');d.done[d.q]=true;render()},
+ kEditAns(){K.cbd.done[K.cbd.q]=false;render()},
+ kPause(){const r=K.rp;if(r.running){kPauseRP();clearInterval(kTimer);kTimer=0;if(!P.playing)hush()}else{r.end=Date.now()+r.left*1000;r.running=true}render()},
+ kSkip(){if(!P.playing)hush();kStartPhase(K.rp.phase+1)},
+ kCall(t){K.rp.call=t;render()},
+ kSound(){K.rp.sound=!K.rp.sound;if(!K.rp.sound&&!P.playing)hush();render()},
+ kVrole(r){K.rp.vrole=r;render()},
+ kDictSay(){kDictate('#ksay','rp.draft')},
+ kSend(){const r=K.rp,t=(r.draft||'').trim();if(!t)return;const reply=kReply(t);r.msgs.push(['You',t],[kC().patient.split(',')[0],reply]);r.draft='';
+   const i=$('#ksay');if(i){i.value='';i.focus()}const m=$('#kmsgs');if(m){m.innerHTML=kMsgs();m.scrollTop=m.scrollHeight}kSay(reply)},
+ kAgain(){kNewRP();kStartPhase(0)}
+});
+document.addEventListener('input',e=>{const d=e.target.dataset||{};if(d.kb)kSet(d.kb,e.target.value)});
+document.addEventListener('change',e=>{const d=e.target.dataset||{};
+  if(d.ktime!=null){let v=Math.round(Number(e.target.value));if(!Number.isFinite(v))v=0;K.times[+d.ktime]=Math.min(180,Math.max(0,v));render()}
+  if(d.kchk)K.rp.ticks[d.kchk]=e.target.checked});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ksay'){e.preventDefault();A.kSend()}});
+
+/* ================= boot ================= */
+$('.mlogo').innerHTML=ic('cap',20);
+$('#search').insertAdjacentHTML('afterbegin',ic('search',17));
+$('#streak').innerHTML=ic('flame',16)+'4<span class="lg">&nbsp;day streak</span>';
+try{history.replaceState(R,'')}catch(e){}
+render(true);
+</script>
+</body>
+</html>
