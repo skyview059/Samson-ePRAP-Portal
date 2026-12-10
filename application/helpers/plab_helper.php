@@ -13,21 +13,29 @@ function sidebar_links($tab = '')
         'study-plan'                => '<i class="fa fa-bookmark"></i> Study Plan',
         'mock'                      => '<i class="fa fa-list"></i> Online Mock',
         'practices'                 => '<i class="fa fa-book"></i> Practice Booking',
-        'profile'                   => '<i class="fa fa-user"></i> Profile',
         'jobs'                      => '<i class="fa fa-list"></i> Job Board',
         'applied-jobs'              => '<i class="fa fa-list"></i> Applied Jobs',
-        'job-profile'               => '<i class="fa fa-briefcase"></i> Job Profile',
-        'stage'                     => '<i class="fa fa-signal"></i> Update Stage',
-        'docs'                      => '<i class="fa fa-file"></i> Documents',
         'individual-learning-plan'  => '<i class="fa fa-folder-open-o"></i> Individual Learning Plan',
         'personal-development-plan' => '<i class="fa fa-desktop"></i> Personal Development Plan',
         'exams'                     => '<i class="fa fa-book"></i> Mock Exam <i class="fa fa-clock-o"></i>',
         'results'                   => '<i class="fa fa-wpforms"></i> Results',
         'understand'                => '<i class="fa fa-graduation-cap"></i> Understanding Your Results',
 //      'messages'                => '<i class="fa fa-comments-o"></i> Admin Messages',
-        'student-messages'          => '<i class="fa fa-comments-o"></i> Student Messages',
-        'change-password'           => '<i class="fa fa-lock"></i> Change Password',
-        'contact-us'                => '<i class="fa fa-envelope"></i> Contact us'
+        'student-messages'          => '<i class="fa fa-comments-o"></i> Student Messages',        
+        'contact-us'                => '<i class="fa fa-envelope"></i> Contact us',
+
+        // Sub-menu group: the key is only an id (not a URL); 'children' holds the links.
+        // The group opens on its own when the current $tab is one of its children.
+       'my-account' => [
+           'label'    => '<i class="fa fa-user-circle"></i> My Account',
+           'children' => [
+               'profile'     => '<i class="fa fa-user"></i> Profile',
+               'job-profile' => '<i class="fa fa-briefcase"></i> Job Profile',
+               'stage'       => '<i class="fa fa-signal"></i> Update Stage',
+               'docs'        => '<i class="fa fa-file"></i> Documents',
+               'change-password' => '<i class="fa fa-lock"></i> Change Password',
+           ],
+       ],
     ];
 
     $html = '<nav class="navbar navbar-default">';
@@ -42,7 +50,9 @@ function sidebar_links($tab = '')
     $html .= '<ul class="nav navbar-nav">';
     foreach ($menus as $link => $menu) {
         if($link == 'sca') {
-            $html .= '<li><a href="https://geniusclass.co.uk/candidate/courses/12/classrooms" target="_blank"><i class="fa fa-video-camera"></i> Recorded Lectures </a></li>';           
+            $html .= '<li><a href="https://geniusclass.co.uk/candidate/courses/12/classrooms" target="_blank"><i class="fa fa-video-camera"></i> Recorded Lectures </a></li>';
+        } elseif (is_array($menu)) {
+            $html .= sidebar_submenu($link, $menu, $tab);
         } else {
             $html .= '<li';
             $html .= ($link == $tab) ? ' class="active"' : '';
@@ -53,6 +63,37 @@ function sidebar_links($tab = '')
     $html .= '<li><a href="https://www.geniusclass.co.uk/" target="_blank"> <i class="fa fa-globe"></i> Genius Class <i class="fa fa-external-link"></i></a></li>';
     $html .= '<li><a href="' . site_url("logout") . '"> <i class="fa fa-power-off"></i> Logout</a></li>';
     $html .= '</ul></div></nav>';
+    return $html;
+}
+
+/**
+ * Renders one expandable sidebar group (Bootstrap 3 collapse).
+ *
+ * @param string $id    Group key from sidebar_links(), e.g. 'my-account'
+ * @param array  $group ['label' => html, 'children' => [link => html, ...]]
+ * @param string $tab   Current active tab
+ */
+function sidebar_submenu($id, $group, $tab = '')
+{
+    $children = isset($group['children']) ? $group['children'] : [];
+    if (empty($children)) {
+        return '';
+    }
+
+    $label  = isset($group['label']) ? $group['label'] : $id;
+    $target = 'submenu-' . preg_replace('/[^a-z0-9_-]/i', '-', $id);
+    $open   = array_key_exists($tab, $children);
+
+    $html  = '<li class="has-submenu' . ($open ? ' open-group' : '') . '">';
+    $html .= '<a href="#' . $target . '" class="submenu-toggle' . ($open ? '' : ' collapsed') . '"'
+           . ' data-toggle="collapse" aria-expanded="' . ($open ? 'true' : 'false') . '" aria-controls="' . $target . '">'
+           . $label . '<span class="submenu-caret fa fa-angle-down"></span></a>';
+    $html .= '<ul id="' . $target . '" class="nav submenu collapse' . ($open ? ' in' : '') . '">';
+    foreach ($children as $link => $menu) {
+        $html .= '<li' . (($link == $tab) ? ' class="active"' : '') . "><a href=\"{$link}\">{$menu}</a></li>";
+    }
+    $html .= '</ul></li>';
+
     return $html;
 }
 

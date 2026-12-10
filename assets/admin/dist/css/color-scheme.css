@@ -261,6 +261,47 @@ div#myNavbar {
     font-size: 17px;
 }
 
+/* ---- Sidebar sub-menu (sidebar_submenu() in plab_helper.php) ---- */
+.sidebar ul.submenu {
+    margin: 0;
+    padding: 0;
+    background-color: #f7f7f7;
+}
+
+.sidebar ul.submenu > li > a {
+    padding-left: 38px;
+    font-size: 14px;
+}
+
+.sidebar ul.submenu > li > a i {
+    font-size: 15px;
+}
+
+/* An open group's header is not "active", so it keeps the normal look */
+.sidebar li.has-submenu > a.submenu-toggle {
+    position: relative;
+    padding-right: 30px;
+}
+
+.sidebar li.has-submenu.open-group > a.submenu-toggle {
+    color: #6d03a2 !important;
+    font-weight: 600;
+}
+
+.sidebar .submenu-caret {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    margin-top: -8px;
+    font-size: 16px;
+    color: #6d03a2;
+    transition: transform .2s ease;
+}
+
+.sidebar a.submenu-toggle.collapsed .submenu-caret {
+    transform: rotate(-90deg);
+}
+
 .progressbar-wrapper .progressbar li {
     color: #444444;
     font-weight: 500;
