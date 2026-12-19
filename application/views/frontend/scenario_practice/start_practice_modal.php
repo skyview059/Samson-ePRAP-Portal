@@ -157,8 +157,42 @@
             total_time   : totalTime
         }));
 
-        timerForm.find('button[type="submit"]').html('Confirm <i class="fa fa-long-arrow-right"></i>').attr('disabled', false);
+        const resetTimerButton = function () {
+            timerForm.find('button[type="submit"]').html('Confirm <i class="fa fa-long-arrow-right"></i>').attr('disabled', false);
+        };
 
+        // On a single scenario page (item_details): go straight to this scenario's
+        // practice page, not to the list of all scenarios
+        const practiceItemId = <?= isset($item_id) ? (int) $item_id : 0; ?>;
+        if (practiceItemId) {
+            $.ajax({
+                url     : '<?= site_url('scenario-practice/generate-practice-url'); ?>',
+                type    : 'POST',
+                dataType: 'json',
+                data    : {
+                    item_id       : practiceItemId,
+                    exam_id       : <?= (int) $exam_id; ?>,
+                    practice_id   : <?= isset($practice_id) ? (int) $practice_id : 0; ?>,
+                    practice_roles: JSON.parse(localStorage.getItem('practice_roles')),
+                    practice_time : JSON.parse(localStorage.getItem('practice_time'))
+                },
+                success : function (response) {
+                    if (response.status === 'success') {
+                        window.location.href = response.url;
+                    } else {
+                        resetTimerButton();
+                        toastr.error(response.message);
+                    }
+                },
+                error   : function () {
+                    resetTimerButton();
+                    toastr.error('Something went wrong, please try again');
+                }
+            });
+            return;
+        }
+
+        resetTimerButton();
         window.location.href = '<?= site_url('scenario-practice/exam/practice/' . $exam_id); ?>';
     });
 

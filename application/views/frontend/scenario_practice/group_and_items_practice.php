@@ -349,6 +349,13 @@
     // open scenario item in a centered popup window so the visitor can close it
     // without leaving this listing page
     function openScenarioPopup(url) {
+        // Already inside a popup: opening one with the same name would replace
+        // this page with about:blank and kill the AJAX callback. Return null so
+        // the caller falls back to same-window navigation.
+        if (window.name === 'scenarioPracticeItem' || window.opener) {
+            return null;
+        }
+
         const width  = Math.round(window.screen.availWidth * 0.8);
         const height = Math.round(window.screen.availHeight * 0.8);
         const left   = (window.screen.availWidth - width) / 2;

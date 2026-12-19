@@ -627,12 +627,23 @@ class Scenario_practice extends Frontend_controller
             redirect(site_url('scenario-practice'));
         }
 
+        // Reuse the student's latest practice of this item (same rule as the practice list),
+        // so starting practice from this page does not create a new record every time
+        $latestPractice = $this->db->select('id')
+            ->from('scenario_topics_items_students')
+            ->where('scenario_topics_items_id', $item_id)
+            ->where('student_id', $this->student_id)
+            ->order_by('id', 'desc')
+            ->limit(1)
+            ->get()->row();
+
         $data_array = [
             'practice'     => $item,
             'display_none' => 'display:none;',
             'student_id'   => $this->student_id,
             'markScheme'   => $this->markScheme(0),
-            'practice_id'  => 0,
+            'practice_id'  => $latestPractice ? (int) $latestPractice->id : 0,
+            'item_id'      => (int) $item_id,
             'exam_id'      => $exam_id,
         ];
         // $this->viewFrontContent('frontend/scenario_practice/item_details', $data_array);
