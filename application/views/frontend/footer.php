@@ -4,17 +4,12 @@
 </div>
 
 <!-- Footer End -->
-<div class="container clearfix" style="height:40px;">&nbsp;</div>
-<div class="footer" <?= $display_none; ?>>
-    <section class="copyright">
-        <div class="container-fluid text-center">
-            &COPY; <?php echo date('Y') . ' ' . getSettingItem('SiteTitle') ?>. All Rights Reserved.            
-        </div>
-    </section>
-</div>
+<footer class="ep-footer" <?= $display_none ?? ''; ?>>
+    &copy; <?php echo date('Y') . ' ' . getSettingItem('SiteTitle') ?>. All Rights Reserved.
+</footer>
 
 <script type='text/javascript' src="assets/lib/plugins/select2/select2.min.js"></script>
-<script src="assets/theme/js/scripts.js"></script>
+<script src="assets/theme/js/scripts.js?v=<?= filemtime(FCPATH . 'assets/theme/js/scripts.js'); ?>"></script>
 <script src="assets/lib/common.js"></script>
 <script src="assets/lib/toast/toastr.js"></script>
 

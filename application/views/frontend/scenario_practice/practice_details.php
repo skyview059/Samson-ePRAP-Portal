@@ -118,8 +118,7 @@
         </div>
         <div class="col-md-4 text-right">
             <div style="padding-top: 60px">
-                <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">Student ID
-                    No: <?= getLoginStudentData('student_id') ?></h4>
+                <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">SID: <?= getLoginStudentData('student_id') ?></h4>
                 <button type="button" class="btn btn-info" onclick="copyURL()"><i class="fa fa-copy"></i> Copy Practice
                     URL
                 </button>
@@ -242,7 +241,7 @@
             </div>
         </div>
 
-        <div class="col-md-3" style="position: sticky; top: 20px; z-index: 99;">
+        <div class="col-md-3" style="position: sticky; top: 84px; z-index: 99;">
             <div class="panel panel-default">
                 <div class="panel-heading">
                     <h3 class="panel-title text-center">Time Left</h3>

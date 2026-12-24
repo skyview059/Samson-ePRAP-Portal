@@ -264,7 +264,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-3" style="position: sticky; top: 20px; z-index: 99;">
+                <div class="col-md-3" style="position: sticky; top: 84px; z-index: 99;">
                     <div class="panel panel-default">
                         <div class="panel-heading">
                             <h3 class="panel-title text-center">Time Left</h3>

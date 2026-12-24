@@ -43,12 +43,12 @@
                         <td><?= globalDateTimeFormat($result->published_at); ?></td>
                         <td class="text-center">
                             
-                            <a style="color: #0e5389; font-weight: bold; margin-right: 15px;" href="<?= $link; ?>" class="">
+                            <a class="theme-link" style="margin-right: 15px;" href="<?= $link; ?>">
                                 View Result                                 
                                 
                             </a>
                             
-                            <a style="color: #0e5389; font-weight: bold;" href="<?= $download_link; ?>" class="">
+                            <a class="theme-link" href="<?= $download_link; ?>">
                                 Download                                   
                                 
                             </a>

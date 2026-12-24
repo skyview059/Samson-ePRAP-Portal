@@ -36,6 +36,9 @@
     <script src="assets/lib/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
 
     <link rel="stylesheet" href="assets/lib/plugins/datepicker/datepicker3.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Purple skin: keep this after all other CSS -->
+    <link rel="stylesheet" href="assets/theme/css/theme.css?v=<?= filemtime(FCPATH . 'assets/theme/css/theme.css'); ?>">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/holder/2.9.6/holder.min.js" type="text/javascript"></script>
 
@@ -55,45 +58,10 @@
         gtag('config', 'G-4SE9JP8LD2');
     </script>
 </head>
-<body>
+<?php $display_none = $display_none ?? ''; ?>
+<body class="ep-page<?= strpos($display_none, 'style=') === 0 ? ' ep-embedded' : ''; ?>">
 
-<section class="header" <?= $display_none; ?>>
-    <div class="container">
-        <div class="row headers">
-            <div class="hidden-xs col-md-8 col-xs-12">
-                <div class="logo">
-                    <a href="https://www.eprap.com/">
-                        <img alt="" src="assets/theme/images/logo.png" class="img-responsive">
-                    </a>
-                </div>
-            </div>
-            <div class="hidden-xs col-md-4 col-xs-6">
-                <div class="header-right clearfix">
-                    <div class="header-btn-top hidden-xs">
-                        <i class="fa fa-phone phone-align"> </i>
-                        <a href="tel: +4408000096888"> +44(0) 8000 096 888</a> <br>
-
-                        <i class="fa fa-circle phone-align" style="color: #FFC107"></i>
-                        <a href="" style="text-transform:none"> Students: <?php echo totalStudentCount(); ?></a>&nbsp;&nbsp;&nbsp;
-                        <i class="fa fa-circle phone-align" style="color: #198754"></i>
-                        <a href="" style="text-transform:none"> Online: <?php echo onlineStudentCount(); ?></a> <br>
-                    </div>
-                </div>
-            </div>
-            <div class="visible-xs col-xs-12 header-contact">
-                <div class="header-btn-top">
-                    <i class="fa fa-phone"></i>
-                    <a href="tel:+4408000096888">+44(0) 8000 096 888</a>
-                </div>
-
-                <div class="header-btn-top">
-                    <i class="fa fa-circle phone-align" style="color: #FFC107"></i>
-                    <a href="" style="text-transform:none"> Students: <?php echo totalStudentCount(); ?></a>&nbsp;&nbsp;&nbsp;
-                    <i class="fa fa-circle phone-align" style="color: #198754"></i>
-                    <a href="" style="text-transform:none"> Online: <?php echo onlineStudentCount(); ?></a> <br>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-</section>
+<header class="ep-header" <?= $display_none; ?>>
+    <a class="ep-logo" href="https://www.eprap.com/"><img src="assets/theme/images/logo.png" alt="ePRAP"></a>
+    <?php $this->load->view('frontend/font_size'); ?>
+</header>

@@ -10,7 +10,7 @@
     }
 
     .job_details h3 {
-        color: #4d7092;
+        color: var(--theme-plum);
         font-weight: 700;
         padding-bottom: 10px;
     }

@@ -1,0 +1,312 @@
+/*
+ * ePRAP student portal skin. Loaded after the old CSS in frontend/header.php and
+ * frontend/header-min.php only. The admin panel does not load this file.
+ */
+:root {
+    /* Palette: same names and codes as GeniusClass public/css/theme.css.
+       To change a brand colour, change it here AND there. Nowhere else. */
+    --theme-plum: #7b1a7b;
+    --theme-plum-dark: #5a0f5a;
+    --theme-plum-deep: #2e0b2f;
+    --theme-magenta: #a821b0;
+    --theme-magenta-light: #c43bcc;
+    --theme-lavender: #fbf5fd;
+    --theme-lavender-2: #f4e6f9;
+    --theme-lavender-3: #e6cdee;
+    --theme-text: #2a1030;
+    --theme-white: #fff;
+
+    /* ePRAP layout values. Colours here only point to the palette. */
+    --ep-hover: color-mix(in srgb, var(--theme-plum) 10%, transparent);
+    --ep-active: linear-gradient(90deg, var(--theme-plum), var(--theme-magenta));
+    --ep-header-h: 64px;
+    --ep-sidebar-w: 260px;
+    --ep-sidebar-bg: var(--theme-lavender-2);
+    --ep-submenu-bg: var(--theme-lavender);
+    --ep-radius: 14px;
+}
+
+.ep-page {
+    min-height: 100vh;
+    background: var(--theme-lavender);
+    color: var(--theme-text);
+    font-family: "Fira Sans", "Segoe UI", Arial, sans-serif;
+}
+/* Booking pages opened inside an iframe on the ePRAP website (?iframe=1) */
+.ep-page.ep-embedded { min-height: 0; background: var(--theme-white); }
+
+/* General link colours. Keep these above the menu and button rules, which must win over them. */
+a, .theme-link { color: var(--theme-plum); }
+a:hover, a:focus { color: var(--theme-plum-dark); }
+.ep-page a:focus:not(:focus-visible) { outline: 0; }
+
+.ep-header, .ep-sidebar, .ep-cards, .ep-welcome, .ep-footer { font-size: 16px; line-height: 1.45; }
+.ep-header a, .ep-sidebar a, .ep-cards a { text-decoration: none; }
+.ep-page a:focus-visible, .ep-page button:focus-visible { outline: 3px solid var(--theme-magenta-light); outline-offset: 2px; }
+
+/* ---------- Top bar: one line, at the very top ---------- */
+.ep-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--ep-header-h);
+    padding: 0 16px 0 0;
+    background: var(--theme-plum);
+    color: var(--theme-white);
+}
+.ep-logo { flex: 0 0 calc(var(--ep-sidebar-w) - 16px); padding-left: 22px; line-height: 0; }
+/* The current logo has purple letters, so it sits on a small white plate to stay readable.
+   With a white logo file later: change the img src and remove the background and padding. */
+.ep-logo img { height: 46px; width: auto; padding: 5px 10px; border-radius: 8px; background: var(--theme-white); }
+.ep-nav { flex: 1; display: flex; justify-content: space-between; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ep-nav a, .ep-header-cta {
+    display: block;
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--theme-white);
+    font-size: 16px;
+    white-space: nowrap;
+}
+.ep-nav a:hover, .ep-nav a:focus-visible, .ep-header-cta:hover, .ep-header-cta:focus-visible { background: var(--theme-magenta); color: var(--theme-white); }
+.ep-nav .is-active a { border-color: var(--theme-white); }
+a.ep-header-cta:focus, a.ep-btn:focus { color: var(--theme-white); }
+.ep-header-cta { border-color: var(--theme-white); margin-left: 12px; }
+.ep-header-cta .fa { margin-right: 6px; }
+.ep-drawer-only { display: none; }
+.ep-burger { display: none; width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 8px; background: transparent; color: var(--theme-white); font-size: 24px; cursor: pointer; }
+.ep-burger:hover { background: var(--theme-magenta); }
+
+/* Text size control: A- / 100% / A+ (script in scripts.js, first run in font_size.php) */
+.ep-font-size { display: flex; flex: 0 0 auto; margin-left: auto; border: 1px solid var(--theme-white); border-radius: 4px; overflow: hidden; }
+.ep-font-size button { min-width: 34px; height: 26px; padding: 0 7px; border: 0; background: transparent; color: var(--theme-white); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.ep-font-size button + button { border-left: 1px solid var(--theme-white); }
+.ep-font-size button:hover { background: var(--theme-white); color: var(--theme-plum); }
+.ep-font-size button:disabled { background: transparent; color: var(--theme-white); opacity: .55; cursor: default; }
+.ep-page .ep-font-size button:focus-visible { outline-offset: -3px; }
+
+/* The chosen size scales the page content and the menu, not the top bar or footer */
+.ep-content, .ep-menu, .ep-site-links > p,
+.ep-page:not(.ep-embedded) > :is(div, section, main, form):not(.ep-body, .modal, .modal-backdrop, .datepicker, #toast-container) { zoom: var(--ep-font-scale, 1); }
+/* Select2 lists open outside the content, so they are scaled here */
+body.ep-page > .select2-container > .select2-dropdown { zoom: var(--ep-font-scale, 1); }
+.ep-page .container { max-width: 100%; }
+.ep-content img { max-width: 100%; }
+
+/* ---------- Sidebar ---------- */
+.ep-body { display: flex; min-height: calc(100vh - var(--ep-header-h) - 62px); }
+.ep-sidebar {
+    flex: 0 0 var(--ep-sidebar-w);
+    padding: 28px 8px 32px;
+    background: var(--ep-sidebar-bg);
+    border-right: 1px solid var(--theme-lavender-3);
+}
+.ep-menu, .ep-submenu { margin: 0; padding: 0; list-style: none; }
+.ep-menu > li { margin-bottom: 3px; }
+.ep-menu > li > a, .ep-group {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 41px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--theme-plum-dark);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+/* Fixed icon column: every label starts on the same vertical line */
+.ep-menu .ep-ico { flex: 0 0 26px; margin-right: 16px; color: var(--theme-plum); font-size: 19px; text-align: center; }
+.ep-menu > li > a:hover, .ep-group:hover { background: var(--ep-hover); }
+.ep-menu > li.is-active > a, .ep-group[aria-expanded="true"] { background: var(--ep-active); color: var(--theme-white); }
+.ep-menu > li.is-active > a .ep-ico, .ep-group[aria-expanded="true"] .ep-ico { color: var(--theme-white); }
+.ep-caret { margin-left: auto; font-size: 18px; transition: transform .2s; }
+.ep-group[aria-expanded="false"] .ep-caret { transform: rotate(-90deg); }
+
+/* Tree lines of the open group */
+.ep-submenu { margin: 3px 0 10px 10px; padding: 7px 6px 7px 24px; border-radius: 10px; background: var(--ep-submenu-bg); }
+.ep-submenu[hidden] { display: none; }
+.ep-submenu li { position: relative; }
+.ep-submenu li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--theme-plum); }
+.ep-submenu li:first-child::before { top: 50%; }
+.ep-submenu li:last-child::before { bottom: 50%; }
+.ep-submenu li:only-child::before { display: none; }
+.ep-submenu a { position: relative; display: block; margin-left: 28px; padding: 7px 8px; border-radius: 7px; color: var(--theme-plum-dark); font-size: 15px; line-height: 1.3; }
+.ep-submenu a::before { content: ""; position: absolute; left: -28px; top: 50%; width: 22px; border-top: 1px solid var(--theme-plum); }
+.ep-submenu a::after { content: ""; position: absolute; left: -9px; top: calc(50% - 2px); width: 5px; height: 5px; border-radius: 50%; background: var(--theme-plum); }
+.ep-submenu a:hover { background: var(--ep-hover); }
+.ep-submenu .is-active a { font-weight: 700; color: var(--theme-plum); }
+
+.ep-site-links { display: none; }
+
+/* ---------- Content ---------- */
+.ep-content { flex: 1; min-width: 0; padding: 16px 20px 44px; }
+.ep-content .content-box { padding: 0; }
+.ep-title { margin: 0 0 18px; font-size: 28px; font-weight: 700; color: var(--theme-text); }
+.ep-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 44px 28px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, var(--theme-lavender-2), var(--theme-lavender-3));
+}
+.ep-welcome svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ep-welcome > div { position: relative; }
+.ep-welcome-to { font-size: 34px; font-weight: 600; line-height: 1.2; }
+.ep-welcome-name { font-size: 48px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.ep-welcome-name span { color: var(--theme-plum); }
+.ep-student-id { display: inline-block; margin-left: 10px; padding: 5px 14px; border-radius: 8px; background: var(--theme-white); color: var(--theme-plum-dark); font-size: 18px; font-weight: 600; line-height: 1.4; vertical-align: middle; white-space: nowrap; }
+.ep-welcome-sub { margin-top: 4px; font-size: 25px; color: var(--theme-text); }
+
+.ep-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(260px, 30%)), 1fr)); gap: 20px; margin-top: 28px; }
+.ep-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 28px 26px;
+    border: 1px solid var(--theme-lavender-3);
+    border-radius: 20px;
+    background: var(--theme-white);
+    text-align: center;
+}
+.ep-card-ico { display: grid; place-items: center; width: 116px; height: 84px; border-radius: 18px; background: var(--theme-lavender-2); color: var(--theme-plum); font-size: 50px; }
+.ep-card h2 { margin: 12px 0 6px; font-size: 29px; font-weight: 700; line-height: 1.2; color: var(--theme-text); }
+.ep-card p { max-width: 300px; margin: 0 0 18px; font-size: 19px; line-height: 1.4; }
+.ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: var(--theme-plum);
+    color: var(--theme-white);
+    font-weight: 600;
+}
+.ep-btn:hover { background: var(--theme-plum-dark); color: var(--theme-white); }
+.ep-card .ep-btn { width: 100%; margin-top: auto; font-size: 21px; }
+
+/* Admin notice: one line, opens on click */
+.ep-notice { margin-top: 18px; border: 1px solid var(--theme-lavender-3); border-left: 5px solid var(--theme-plum); border-radius: var(--ep-radius); background: var(--theme-lavender-2); font-size: 16px; }
+.ep-notice summary { display: flex; align-items: center; gap: 10px; padding: 12px 18px; cursor: pointer; font-weight: 600; list-style: none; }
+.ep-notice summary::-webkit-details-marker { display: none; }
+.ep-notice summary .fa { color: var(--theme-plum); }
+.ep-notice summary span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep-notice summary .fa-angle-down { font-size: 20px; transition: transform .2s; }
+.ep-notice[open] summary .fa-angle-down { transform: rotate(180deg); }
+.ep-notice .row { margin: 0; }
+.ep-notice .announcement { margin: 0; padding: 4px 18px 16px; border: 0; background: transparent; }
+
+/* Name and Student ID line on the other student pages */
+.ep-student-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-bottom: 20px; font-size: 18px; font-weight: 700; }
+.ep-student-line .ep-hi { font-weight: 500; }
+
+/* ---------- Footer ---------- */
+/* Sticks to the bottom of the window when a page is short */
+.ep-footer { position: sticky; top: 100vh; margin-top: 40px; padding: 20px 16px; background: var(--theme-plum); color: var(--theme-white); text-align: center; }
+.ep-body + .ep-footer { margin-top: 0; }
+
+/* ---------- Small laptops: tighter top bar so it stays on one line ---------- */
+@media (min-width: 1200px) and (max-width: 1399.98px) { :root { --ep-sidebar-w: 240px; } }
+@media (min-width: 1200px) and (max-width: 1539.98px) {
+    .ep-logo { flex: 0 0 auto; padding-left: 16px; }
+    .ep-header { gap: 8px; }
+    .ep-nav { gap: 0; }
+    .ep-nav a, .ep-header-cta { padding: 7px 6px; font-size: 14.5px; }
+    .ep-header-cta { margin-left: 4px; }
+}
+
+/* ---------- Below 1200px: ONE menu button opens ONE drawer ---------- */
+.ep-shade { display: none; }
+@media (max-width: 1199.98px) {
+    .ep-nav, .ep-header-cta { display: none; }
+    /* Pages without the student sidebar: the drawer shows the top links */
+    .ep-nav-open .ep-nav {
+        display: block;
+        position: fixed;
+        z-index: 90;
+        top: var(--ep-header-h);
+        bottom: 0;
+        left: 0;
+        width: min(300px, 86vw);
+        padding: 16px 10px;
+        overflow-y: auto;
+        background: var(--theme-plum);
+        box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--theme-plum-deep) 50%, transparent);
+        clip-path: inset(0 -100vw 0 0);
+    }
+    .ep-nav-open .ep-drawer-only { display: block; }
+    .ep-nav-open .ep-nav a { margin-bottom: 4px; padding: 10px 14px; }
+    .ep-logo { flex: 0 1 auto; padding-left: 14px; }
+    .ep-burger { display: block; margin-left: 0; }
+    .ep-sidebar {
+        position: fixed;
+        z-index: 90;
+        top: var(--ep-header-h);
+        bottom: 0;
+        left: 0;
+        width: min(300px, 86vw);
+        overflow-y: auto;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .2s, visibility .2s;
+    }
+    .ep-menu-open .ep-sidebar { visibility: visible; transform: none; }
+    .ep-menu-open .ep-shade { display: block; position: fixed; inset: var(--ep-header-h) 0 0; z-index: 80; background: color-mix(in srgb, var(--theme-plum-deep) 50%, transparent); }
+    .ep-site-links { display: block; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--theme-lavender-3); }
+    .ep-site-links p { margin: 0 14px 6px; font-size: 14px; font-weight: 600; color: var(--theme-plum); }
+}
+@media (max-width: 639.98px) {
+    .ep-content { padding: 14px 16px 32px; }
+    .ep-font-size button { height: 34px; }
+    .ep-font-size .ep-font-reset { display: none; }
+    .ep-cards { gap: 14px; margin-top: 18px; }
+    .ep-welcome { padding: 18px 20px 22px; }
+    .ep-welcome-to { font-size: 24px; }
+    .ep-welcome-name { font-size: 32px; }
+    .ep-welcome-sub { font-size: 18px; }
+    .ep-student-id { margin-left: 0; font-size: 15px; }
+    .ep-card h2 { font-size: 25px; }
+    .ep-card p { font-size: 17px; }
+}
+@media (max-width: 639.98px) { body { padding-bottom: 92px; } }
+@media (prefers-reduced-motion: reduce) { .ep-page * { transition: none !important; } }
+
+/* ==========================================================================
+   Old student pages: same selectors as the old CSS, colours from the palette
+   ========================================================================== */
+.theme-link { font-weight: bold; }
+.theme-heading { color: var(--theme-plum); font-weight: 700; }
+.theme-box { padding: 25px; border: 1px solid var(--theme-lavender-3); background-color: var(--theme-lavender); text-align: center; }
+
+.btn.btn-primary, .btn.btn-flat { background-color: var(--theme-plum); border-color: var(--theme-plum); color: var(--theme-white); }
+.btn.btn-primary:hover, .btn.btn-primary:focus, .btn.btn-primary:active,
+.btn.btn-flat:hover, .btn.btn-flat:focus { background-color: var(--theme-plum-dark); border-color: var(--theme-plum-dark); color: var(--theme-white); }
+.btn-default { background-color: var(--theme-plum-dark); border-color: var(--theme-plum-dark); color: var(--theme-white); }
+.btn-default:hover, .btn-default:active, .btn-default.hover, .btn-default:focus { background-color: var(--theme-plum); color: var(--theme-white); }
+#save_status span.btn.btn-xs.btn-default { background-color: var(--theme-plum); border-color: var(--theme-plum); }
+
+.panel-default > .panel-heading, .page-title > h3 { background-color: var(--theme-plum); border-color: var(--theme-plum); }
+.panel-default, .panel-info { border-color: var(--theme-lavender-3); }
+.panel-info > .panel-heading { background-color: var(--theme-lavender-2); border-color: var(--theme-lavender-3); color: var(--theme-plum-dark); }
+a.js_forgot { color: var(--theme-plum); }
+.personaldevelopment .nav-tabs > li a { background-color: var(--theme-plum); }
+.personaldevelopment .nav-tabs > li.active a, .personaldevelopment .admintab.nav-tabs > li a.active { color: var(--theme-plum); }
+.studenttab legend, legend, .label_v2, .page-content h1, .page-content h2, .page-content strong { color: var(--theme-plum); }
+.progressbar-wrapper .progressbar li.active:before { background-color: var(--theme-plum); border-color: var(--theme-plum); }
+.progressbar-wrapper .progressbar li.active { color: var(--theme-plum); }
+.announcement { border-color: var(--theme-plum); }
+.ajax_notice { border-color: var(--theme-plum) !important; }
+.pagination > .active > a, .pagination > .active > span,
+.pagination > .active > a:hover, .pagination > .active > a:focus,
+.pagination > .active > span:hover, .pagination > .active > span:focus { background-color: var(--theme-plum); border-color: var(--theme-plum); color: var(--theme-white); }
+.form-control:focus { border-color: var(--theme-magenta-light); box-shadow: 0 0 0 3px var(--ep-hover); }
+
+/* Wide tables scroll inside their panel on phones, not the whole page */
+@media (max-width: 767.98px) { .ep-content .panel-body { overflow-x: auto; } }

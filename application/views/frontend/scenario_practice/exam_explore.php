@@ -14,7 +14,7 @@
         text-align: center;
         font-size: 28px;
         font-weight: 700;
-        color: #6C00A1;
+        color: var(--theme-plum);
     }
 
     .exam-list .item p {

@@ -14,7 +14,7 @@
         color: #fff;
     } 
     .booking-tab>.nav-tabs>li.active:hover>a {
-        background-color: #4d7092;
+        background-color: var(--theme-plum);
         cursor: pointer;
     }
     .booking-tab>.tab-content {

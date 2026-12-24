@@ -6,10 +6,7 @@
         <div class="panel panel-default">
             <div class="panel-heading">Exam Details</div>
             <div class="panel-body">
-                <div style="border: 1px solid #198bcc;
-                     background-color: #f8fcff;
-                     padding: 25px;
-                     text-align: center;">
+                <div class="theme-box">
                     <p style="font-size: 15pt;">
                         Exams: <b class="text-bold"><?= $exam_names ?: '—'; ?></b>,
                         Centre: <b class="text-bold"><?= $exam_centre; ?></b> &

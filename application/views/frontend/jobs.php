@@ -27,7 +27,7 @@
 
     .job_grid h4 a {
         text-decoration: none;
-        color: #4D7092;
+        color: var(--theme-plum);
     }
 
     .job_grid p {
