@@ -275,7 +275,6 @@ body.ep-page > .select2-container > .select2-dropdown { zoom: var(--ep-font-scal
     .ep-card h2 { font-size: 25px; }
     .ep-card p { font-size: 17px; }
 }
-@media (max-width: 639.98px) { body { padding-bottom: 92px; } }
 @media (prefers-reduced-motion: reduce) { .ep-page * { transition: none !important; } }
 
 /* ==========================================================================

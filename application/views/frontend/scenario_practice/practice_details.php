@@ -117,7 +117,7 @@
             <h2 style="padding: 50px 0"><?php echo $practice->presentation; ?></h2>
         </div>
         <div class="col-md-4 text-right">
-            <div style="padding-top: 60px">
+            <div style="padding: 60px 0 15px">
                 <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">SID: <?= getLoginStudentData('student_id') ?></h4>
                 <button type="button" class="btn btn-info" onclick="copyURL()"><i class="fa fa-copy"></i> Copy Practice
                     URL

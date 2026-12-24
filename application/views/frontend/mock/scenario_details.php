@@ -132,7 +132,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 text-right">
-                    <div style="padding-top: 60px">
+                    <div style="padding: 60px 0 15px">
                         <a href="<?= site_url('admin/online_mock?id=' . $scenario->exam_id); ?>"
                            class="btn btn-primary"><i class="fa fa-long-arrow-left"></i> Back to Mock</a>
                     </div>
