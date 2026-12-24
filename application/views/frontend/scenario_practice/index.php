@@ -13,7 +13,7 @@
         text-align: center;
         font-size: 20px;
         font-weight: 700;
-        color: #6C00A1;
+        color: var(--theme-plum);
     }
     .exam-list .item p {
         margin-bottom: 30px;
@@ -26,7 +26,7 @@
         text-align: center;
         padding: 5px 10px;
         border-radius: 5px;
-        background: #6C00A1;
+        background: var(--theme-plum);
         color: #fff;
         font-size: 16px;
         font-weight: 700;

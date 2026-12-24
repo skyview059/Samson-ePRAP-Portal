@@ -117,9 +117,8 @@
             <h2 style="padding: 50px 0"><?php echo $practice->presentation; ?></h2>
         </div>
         <div class="col-md-4 text-right">
-            <div style="padding-top: 60px">
-                <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">Student ID
-                    No: <?= getLoginStudentData('student_id') ?></h4>
+            <div style="padding: 60px 0 15px">
+                <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">SID: <?= getLoginStudentData('student_id') ?></h4>
                 <button type="button" class="btn btn-info" onclick="copyURL()"><i class="fa fa-copy"></i> Copy Practice
                     URL
                 </button>
@@ -242,7 +241,7 @@
             </div>
         </div>
 
-        <div class="col-md-3" style="position: sticky; top: 20px; z-index: 99;">
+        <div class="col-md-3" style="position: sticky; top: 84px; z-index: 99;">
             <div class="panel panel-default">
                 <div class="panel-heading">
                     <h3 class="panel-title text-center">Time Left</h3>

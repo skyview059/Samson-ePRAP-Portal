@@ -10,7 +10,7 @@
 
 <div class="row" style="padding-bottom: 15px">
     <div class="col-md-6">
-        <h3 style="font-weight: 700; color: #6C00A1">Study Plan<small> / Share</small></h3>
+        <h3 class="theme-heading">Study Plan<small> / Share</small></h3>
     </div>
     <div class="col-md-6 text-right">
         <a href="<?php echo site_url('study-plan'); ?>" class="btn btn-default"><i class="fa fa-backward"></i>  Back</a>

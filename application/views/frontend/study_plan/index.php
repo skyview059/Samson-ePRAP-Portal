@@ -1,6 +1,6 @@
 <div class="row" style="padding-bottom: 15px">
     <div class="col-md-6">
-        <h3 style="font-weight: 700; color: #6C00A1; display: inline-block">Study Plan</h3>
+        <h3 class="theme-heading" style="display: inline-block">Study Plan</h3>
     </div>
     <div class="col-md-6 text-right">
         <a href="<?php echo site_url('study-plan/create'); ?>" class="btn btn-primary"><i class="fa fa-plus"></i> Create Study Plan</a>

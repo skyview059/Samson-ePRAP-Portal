@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ePRAP student portal: purple skin prototype</title>
+<!-- Same Font Awesome 4 file the portal already loads -->
+<link rel="stylesheet" href="../../assets/lib/font-awesome/font-awesome.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap">
+
+<!-- =====================================================================
+     PART 1: SKIN. This block becomes assets/theme/css/theme.css.
+     Every class starts with "ep-", so nothing clashes with the old CSS.
+     ===================================================================== -->
+<style>
+:root {
+    /* Palette: same names and codes as GeniusClass public/css/theme.css.
+       To change a brand colour, change it here AND there. Nowhere else. */
+    --theme-plum: #7b1a7b;
+    --theme-plum-dark: #5a0f5a;
+    --theme-plum-deep: #2e0b2f;
+    --theme-magenta: #a821b0;
+    --theme-magenta-light: #c43bcc;
+    --theme-lavender: #fbf5fd;
+    --theme-lavender-2: #f4e6f9;
+    --theme-lavender-3: #e6cdee;
+    --theme-text: #2a1030;
+    --theme-white: #fff;
+
+    /* ePRAP layout values. Colours here only point to the palette. */
+    --ep-hover: color-mix(in srgb, var(--theme-plum) 10%, transparent);
+    --ep-active: linear-gradient(90deg, var(--theme-plum), var(--theme-magenta));
+    --ep-header-h: 64px;
+    --ep-sidebar-w: 260px;
+    --ep-sidebar-bg: var(--theme-lavender-2);
+    --ep-submenu-bg: var(--theme-lavender);
+    --ep-radius: 14px;
+}
+
+.ep-app, .ep-app * { box-sizing: border-box; }
+.ep-app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--theme-lavender);
+    color: var(--theme-text);
+    font: 400 16px/1.45 "Fira Sans", "Segoe UI", Arial, sans-serif;
+}
+.ep-app a { text-decoration: none; }
+.ep-app a:focus-visible, .ep-app button:focus-visible { outline: 3px solid var(--theme-magenta-light); outline-offset: 2px; }
+
+/* ---------- Top bar: one line, at the very top ---------- */
+.ep-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--ep-header-h);
+    padding: 0 16px 0 0;
+    background: var(--theme-plum);
+    color: var(--theme-white);
+}
+.ep-logo { flex: 0 0 calc(var(--ep-sidebar-w) - 16px); padding-left: 22px; line-height: 0; }
+/* The current logo has purple letters, so it sits on a small white plate to stay readable.
+   With a white logo file later: change the img src and remove the background and padding. */
+.ep-logo img { height: 46px; width: auto; padding: 5px 10px; border-radius: 8px; background: var(--theme-white); }
+.ep-nav { flex: 1; display: flex; justify-content: space-between; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ep-nav a, .ep-header-cta {
+    display: block;
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--theme-white);
+    font-size: 16px;
+    white-space: nowrap;
+}
+.ep-nav a:hover, .ep-nav a:focus-visible, .ep-header-cta:hover { background: var(--theme-magenta); color: var(--theme-white); }
+.ep-nav .is-active a { border-color: var(--theme-white); }
+.ep-header-cta { border-color: var(--theme-white); margin-left: 12px; }
+.ep-header-cta .fa { margin-right: 6px; }
+.ep-burger { display: none; width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 8px; background: transparent; color: var(--theme-white); font-size: 24px; cursor: pointer; }
+.ep-burger:hover { background: var(--theme-magenta); }
+
+/* ---------- Sidebar ---------- */
+.ep-body { flex: 1; display: flex; }
+.ep-sidebar {
+    flex: 0 0 var(--ep-sidebar-w);
+    padding: 28px 8px 32px;
+    background: var(--ep-sidebar-bg);
+    border-right: 1px solid var(--theme-lavender-3);
+}
+.ep-menu, .ep-submenu { margin: 0; padding: 0; list-style: none; }
+.ep-menu > li { margin-bottom: 3px; }
+.ep-menu > li > a, .ep-group {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 41px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--theme-plum-dark);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+}
+/* Fixed icon column: every label starts on the same vertical line */
+.ep-menu .ep-ico { flex: 0 0 26px; margin-right: 16px; color: var(--theme-plum); font-size: 19px; text-align: center; }
+.ep-menu > li > a:hover, .ep-group:hover { background: var(--ep-hover); }
+.ep-menu > li.is-active > a, .ep-group[aria-expanded="true"] { background: var(--ep-active); color: var(--theme-white); }
+.ep-menu > li.is-active > a .ep-ico, .ep-group[aria-expanded="true"] .ep-ico { color: var(--theme-white); }
+.ep-caret { margin-left: auto; font-size: 18px; transition: transform .2s; }
+.ep-group[aria-expanded="false"] .ep-caret { transform: rotate(-90deg); }
+
+/* Tree lines of the open group */
+.ep-submenu { margin: 3px 0 10px 10px; padding: 7px 6px 7px 24px; border-radius: 10px; background: var(--ep-submenu-bg); }
+.ep-submenu[hidden] { display: none; }
+.ep-submenu li { position: relative; }
+.ep-submenu li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid var(--theme-plum); }
+.ep-submenu li:first-child::before { top: 50%; }
+.ep-submenu li:last-child::before { bottom: 50%; }
+.ep-submenu li:only-child::before { display: none; }
+.ep-submenu a { position: relative; display: block; margin-left: 28px; padding: 7px 8px; border-radius: 7px; color: var(--theme-plum-dark); font-size: 15px; line-height: 1.3; }
+.ep-submenu a::before { content: ""; position: absolute; left: -28px; top: 50%; width: 22px; border-top: 1px solid var(--theme-plum); }
+.ep-submenu a::after { content: ""; position: absolute; left: -9px; top: calc(50% - 2px); width: 5px; height: 5px; border-radius: 50%; background: var(--theme-plum); }
+.ep-submenu a:hover { background: var(--ep-hover); }
+.ep-submenu .is-active a { font-weight: 700; color: var(--theme-plum); }
+
+.ep-site-links { display: none; }
+
+/* ---------- Content ---------- */
+.ep-content { flex: 1; min-width: 0; padding: 16px 20px 44px; }
+.ep-title { margin: 0 0 18px; font-size: 28px; font-weight: 700; color: var(--theme-text); }
+.ep-welcome {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 44px 28px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, var(--theme-lavender-2), var(--theme-lavender-3));
+}
+.ep-welcome svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ep-welcome > div { position: relative; }
+.ep-welcome-to { font-size: 34px; font-weight: 600; line-height: 1.2; }
+.ep-welcome-name { font-size: 48px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.ep-welcome-name span { color: var(--theme-plum); }
+.ep-student-id { display: inline-block; margin-left: 10px; padding: 5px 14px; border-radius: 8px; background: var(--theme-white); color: var(--theme-plum-dark); font-size: 18px; font-weight: 600; line-height: 1.4; vertical-align: middle; white-space: nowrap; }
+.ep-welcome-sub { margin-top: 4px; font-size: 25px; color: var(--theme-text); }
+
+.ep-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.ep-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 28px 26px;
+    border: 1px solid var(--theme-lavender-3);
+    border-radius: 20px;
+    background: var(--theme-white);
+    text-align: center;
+}
+.ep-card-ico { display: grid; place-items: center; width: 116px; height: 84px; border-radius: 18px; background: var(--theme-lavender-2); color: var(--theme-plum); font-size: 50px; }
+.ep-card h2 { margin: 12px 0 6px; font-size: 29px; font-weight: 700; line-height: 1.2; color: var(--theme-text); }
+.ep-card p { max-width: 300px; margin: 0 0 18px; font-size: 19px; line-height: 1.4; }
+.ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    background: var(--theme-plum);
+    color: var(--theme-white);
+    font-weight: 600;
+}
+.ep-btn:hover { background: var(--theme-plum-dark); color: var(--theme-white); }
+.ep-card .ep-btn { width: 100%; margin-top: auto; font-size: 21px; }
+
+/* ---------- Footer ---------- */
+.ep-footer { padding: 20px 16px; background: var(--theme-plum); color: var(--theme-white); text-align: center; }
+
+/* ---------- Small laptops: tighter top bar so it stays on one line ---------- */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    :root { --ep-sidebar-w: 240px; }
+    .ep-logo { padding-left: 16px; }
+    .ep-header { gap: 8px; }
+    .ep-nav { gap: 0; }
+    .ep-nav a, .ep-header-cta { padding: 7px 8px; font-size: 14.5px; }
+    .ep-header-cta { margin-left: 4px; }
+}
+
+/* ---------- Below 1200px: ONE menu button opens ONE drawer ---------- */
+.ep-shade { display: none; }
+@media (max-width: 1199.98px) {
+    .ep-nav, .ep-header-cta { display: none; }
+    .ep-logo { flex: 0 1 auto; padding-left: 14px; }
+    .ep-burger { display: block; }
+    .ep-sidebar {
+        position: fixed;
+        z-index: 90;
+        top: var(--ep-header-h);
+        bottom: 0;
+        left: 0;
+        width: min(300px, 86vw);
+        overflow-y: auto;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .2s, visibility .2s;
+    }
+    .ep-menu-open .ep-sidebar { visibility: visible; transform: none; }
+    .ep-menu-open .ep-shade { display: block; position: fixed; inset: var(--ep-header-h) 0 0; z-index: 80; background: color-mix(in srgb, var(--theme-plum-deep) 50%, transparent); }
+    .ep-site-links { display: block; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--theme-lavender-3); }
+    .ep-site-links p { margin: 0 14px 6px; font-size: 14px; font-weight: 600; color: var(--theme-plum); }
+}
+@media (max-width: 991.98px) { .ep-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639.98px) {
+    .ep-content { padding: 14px 14px 32px; }
+    .ep-cards { grid-template-columns: 1fr; gap: 14px; margin-top: 18px; }
+    .ep-welcome { padding: 18px 20px 22px; }
+    .ep-welcome-to { font-size: 24px; }
+    .ep-welcome-name { font-size: 32px; }
+    .ep-welcome-sub { font-size: 18px; }
+    .ep-student-id { margin-left: 0; font-size: 15px; }
+    .ep-card h2 { font-size: 25px; }
+    .ep-card p { font-size: 17px; }
+}
+@media (max-width: 639.98px) { body { padding-bottom: 92px; } }
+@media (prefers-reduced-motion: reduce) { .ep-app * { transition: none !important; } }
+</style>
+
+<!-- PART 2: prototype only (review bar and guidelines). Do NOT copy to the portal. -->
+<style>
+body { margin: 0; padding-bottom: 54px; }
+.pv-bar { position: fixed; z-index: 200; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 8px 16px; background: #1f1f24; color: #fff; font: 14px/1.4 "Segoe UI", Arial, sans-serif; }
+.pv-bar button { padding: 5px 12px; border: 1px solid #77777f; border-radius: 5px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.pv-bar button[aria-pressed="true"] { background: #fff; color: #1f1f24; }
+.pv-set { display: flex; align-items: center; gap: 6px; }
+.gd { max-width: 1040px; margin: 0 auto; padding: 32px 20px 80px; color: #2a1030; font: 16px/1.6 "Fira Sans", "Segoe UI", Arial, sans-serif; }
+.gd h1 { margin: 0 0 8px; font-size: 32px; }
+.gd h2 { margin: 44px 0 10px; font-size: 23px; color: #7b1a7b; }
+.gd .tbl { overflow-x: auto; }
+.gd table { width: 100%; border-collapse: collapse; }
+.gd th, .gd td { padding: 9px 12px; border-bottom: 1px solid #e6cdee; text-align: left; vertical-align: top; }
+.gd th { background: #f4e6f9; }
+.gd code { padding: 1px 5px; border-radius: 4px; background: #f4e6f9; font-size: 14px; overflow-wrap: anywhere; }
+.gd li { margin-bottom: 6px; }
+.gd-sw { display: inline-block; width: 44px; height: 24px; border: 1px solid #cbb3d2; border-radius: 4px; vertical-align: middle; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="pv-bar">
+    <strong>Prototype</strong>
+    <div class="pv-set" role="group" aria-label="View">
+        <button type="button" data-view="preview" aria-pressed="true">Preview</button>
+        <button type="button" data-view="guide" aria-pressed="false">Guidelines</button>
+    </div>
+</div>
+
+<!-- ============================ PREVIEW ============================ -->
+<div class="ep-app" id="preview">
+
+    <!-- frontend/header.php -->
+    <header class="ep-header">
+        <a class="ep-logo" href="#"><img src="../../assets/theme/images/logo.png" alt="ePRAP"></a>
+        <ul class="ep-nav">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">OSCE Assessment</a></li>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">Book Course</a></li>
+            <li><a href="#">Subscription</a></li>
+            <li><a href="#">My Account</a></li>
+            <li><a href="#">Messages</a></li>
+        </ul>
+        <a class="ep-header-cta" href="#"><i class="fa fa-users" aria-hidden="true"></i> Find A Study Partner</a>
+        <button class="ep-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="ep-sidebar"><i class="fa fa-bars" aria-hidden="true"></i></button>
+    </header>
+
+    <div class="ep-body">
+        <div class="ep-shade"></div>
+
+        <!-- sidebar_links() in plab_helper.php -->
+        <nav class="ep-sidebar" id="ep-sidebar" aria-label="Student menu">
+            <ul class="ep-menu">
+                <li class="is-active"><a href="#" aria-current="page"><i class="ep-ico fa fa-home"></i>Dashboard</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-users"></i>Clinical Case Bank</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-video-camera"></i>Recorded Lectures</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-list-ul"></i>Online Mock</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-pencil"></i>Mock Exam</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-signal"></i>Results</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-envelope"></i>Student Messages</a></li>
+                <li>
+                    <button class="ep-group" type="button" aria-expanded="true" aria-controls="ep-sub-account"><i class="ep-ico fa fa-user"></i>My Account<i class="ep-caret fa fa-angle-down"></i></button>
+                    <ul class="ep-submenu" id="ep-sub-account">
+                        <li><a href="#">Personal Development</a></li>
+                        <li><a href="#">Individualized Plan</a></li>
+                        <li><a href="#">Apply to Jobs</a></li>
+                        <li><a href="#">Job Board</a></li>
+                        <li><a href="#">Study Plan</a></li>
+                        <li><a href="#">Practice Booking</a></li>
+                        <li><a href="#">Profile</a></li>
+                        <li><a href="#">Job Profile</a></li>
+                        <li><a href="#">Update Stage</a></li>
+                        <li><a href="#">Documents</a></li>
+                        <li><a href="#">Admin Messages</a></li>
+                        <li><a href="#">Change Password</a></li>
+                    </ul>
+                </li>
+                <li><a href="#"><i class="ep-ico fa fa-book"></i>My Courses</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-credit-card"></i>Subscription</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-graduation-cap"></i>Understanding Results</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-phone"></i>Contact us</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-globe"></i>Genius Class</a></li>
+                <li><a href="#"><i class="ep-ico fa fa-power-off"></i>Logout</a></li>
+            </ul>
+
+            <!-- Top bar links, shown only in the drawer below 1200px -->
+            <div class="ep-site-links">
+                <p>ePRAP website</p>
+                <ul class="ep-menu">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">OSCE Assessment</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Book Course</a></li>
+                    <li><a href="#">Find A Study Partner</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- frontend/home.php -->
+        <main class="ep-content">
+            <h1 class="ep-title">Dashboard</h1>
+
+            <section class="ep-welcome">
+                <svg viewBox="0 0 1150 176" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" style="stop-color:var(--theme-lavender-3)"/><stop offset="1" style="stop-color:color-mix(in srgb, var(--theme-magenta-light) 35%, white)"/></linearGradient></defs>
+                    <path d="M520 176C700 150 650 0 790 0H1150V176Z" fill="url(#w)"/>
+                </svg>
+                <div>
+                    <div class="ep-welcome-to">Welcome to</div>
+                    <div class="ep-welcome-name">ePRAP <span>Musonda</span> <small class="ep-student-id">Student ID: 00000</small></div>
+                    <div class="ep-welcome-sub">Continue your preparation with ePRAP.</div>
+                </div>
+            </section>
+
+            <section class="ep-cards">
+                <article class="ep-card"><div class="ep-card-ico"><i class="fa fa-users"></i></div><h2>Clinical Case Bank</h2><p>Practise a wide range of clinical cases.</p><a class="ep-btn" href="#" aria-label="View Clinical Case Bank">View <i class="fa fa-angle-right"></i></a></article>
+                <article class="ep-card"><div class="ep-card-ico"><i class="fa fa-laptop"></i></div><h2>Recorded Lectures</h2><p>Access high-yield lectures to strengthen your knowledge.</p><a class="ep-btn" href="#" aria-label="View Recorded Lectures">View <i class="fa fa-angle-right"></i></a></article>
+                <article class="ep-card"><div class="ep-card-ico"><i class="fa fa-pencil-square-o"></i></div><h2>Mock Exams</h2><p>Experience realistic mock exams.</p><a class="ep-btn" href="#" aria-label="View Mock Exams">View <i class="fa fa-angle-right"></i></a></article>
+                <article class="ep-card"><div class="ep-card-ico"><i class="fa fa-signal"></i></div><h2>Mock Results</h2><p>View your mock exam results and track your progress.</p><a class="ep-btn" href="#" aria-label="View Mock Results">View <i class="fa fa-angle-right"></i></a></article>
+                <article class="ep-card"><div class="ep-card-ico"><i class="fa fa-book"></i></div><h2>My Courses</h2><p>View and manage your booked courses.</p><a class="ep-btn" href="#" aria-label="View My Courses">View <i class="fa fa-angle-right"></i></a></article>
+                <article class="ep-card"><div class="ep-card-ico"><i class="fa fa-calendar"></i></div><h2>Book a Course</h2><p>Browse and book a course at your convenience.</p><a class="ep-btn" href="#" aria-label="View Book a Course">View <i class="fa fa-angle-right"></i></a></article>
+            </section>
+        </main>
+    </div>
+
+    <!-- frontend/footer.php -->
+    <footer class="ep-footer">&copy; 2026 ePRAP. All Rights Reserved.</footer>
+</div>
+
+<!-- ============================ GUIDELINES ============================ -->
+<div class="gd" id="guide" hidden>
+    <h1>Guidelines for updating the portal</h1>
+    <p>The Preview shows the target. Colours come from the brand prompt and the layout comes from the client's screenshot. This is for the student portal only: the admin panel must look the same after the work.</p>
+
+    <h2>Colours</h2>
+    <p>ePRAP and GeniusClass use the same variable names and the same codes. To change a brand colour later, change its code in the <code>:root</code> block of both <code>theme.css</code> files (ePRAP: <code>assets/theme/css/theme.css</code>, GeniusClass: <code>public/css/theme.css</code>). Lighter and see-through shades are worked out from these codes, so they follow by themselves.</p>
+    <div class="tbl"><table>
+        <tr><th>Colour</th><th>Variable</th><th>Use</th></tr>
+        <tr><td><span class="gd-sw" style="background:#7b1a7b"></span> #7b1a7b</td><td><code>--theme-plum</code></td><td>Header, footer, main buttons, links, icons</td></tr>
+        <tr><td><span class="gd-sw" style="background:#5a0f5a"></span> #5a0f5a</td><td><code>--theme-plum-dark</code></td><td>Button hover, sidebar text</td></tr>
+        <tr><td><span class="gd-sw" style="background:#2e0b2f"></span> #2e0b2f</td><td><code>--theme-plum-deep</code></td><td>Darkest purple; the shade behind the phone menu</td></tr>
+        <tr><td><span class="gd-sw" style="background:#a821b0"></span> #a821b0</td><td><code>--theme-magenta</code></td><td>Box behind a top bar link on hover; end of the active gradient</td></tr>
+        <tr><td><span class="gd-sw" style="background:#c43bcc"></span> #c43bcc</td><td><code>--theme-magenta-light</code></td><td>Keyboard focus outline</td></tr>
+        <tr><td><span class="gd-sw" style="background:#fbf5fd"></span> #fbf5fd</td><td><code>--theme-lavender</code></td><td>Page background</td></tr>
+        <tr><td><span class="gd-sw" style="background:#f4e6f9"></span> #f4e6f9</td><td><code>--theme-lavender-2</code></td><td>Sidebar, icon tiles, notices</td></tr>
+        <tr><td><span class="gd-sw" style="background:#e6cdee"></span> #e6cdee</td><td><code>--theme-lavender-3</code></td><td>Borders</td></tr>
+        <tr><td><span class="gd-sw" style="background:#2a1030"></span> #2a1030</td><td><code>--theme-text</code></td><td>Body text and headings</td></tr>
+    </table></div>
+
+    <h2>Layout</h2>
+    <ul>
+        <li><strong>Top bar:</strong> one purple line, 64px high, touching the top of the page. The white logo row goes away. Logo sits above the sidebar, links in the middle, "Find A Study Partner" outlined on the right.</li>
+        <li><strong>Top bar links:</strong> magenta box on hover, white outline on the current page.</li>
+        <li><strong>Sidebar:</strong> 260px wide, from the top bar down to the footer. Icons sit in a fixed 26px column, so all labels line up.</li>
+        <li><strong>Sidebar states:</strong> the current page and an open group both use the plum to magenta gradient with white text.</li>
+        <li><strong>Sub-menu:</strong> indented box with tree lines. It opens by itself when the current page is inside it.</li>
+        <li><strong>Dashboard:</strong> welcome banner and six cards only, as in the screenshot. The Student ID sits next to the student's name, because staff need to see it.</li>
+        <li><strong>Admin notice:</strong> one line under the welcome banner; a click opens the full text. It is hidden when there is no notice.</li>
+        <li><strong>Other pages:</strong> keep the current line with the student's name and Student ID at the top of the content.</li>
+        <li><strong>Cards:</strong> three in a row on desktop, two on tablet, one on phone. Buttons line up at the bottom of each row.</li>
+        <li><strong>Footer:</strong> purple, at the end of the page. It no longer covers the content while scrolling.</li>
+        <li><strong>Below 1200px:</strong> one menu button opens one drawer with the student menu and the website links. This replaces the two menu bars phones show now.</li>
+    </ul>
+
+    <h2>Logo</h2>
+    <p>Keep the current file, <code>assets/theme/images/logo.png</code>. Its letters are purple, so it sits on a small white plate in the purple bar. The client will send a new logo later: then replace the file, and remove the white plate if the new logo is white.</p>
+
+    <h2>Sidebar links</h2>
+    <p>No existing link is removed. Rows marked "Added" are in the portal today but not in the screenshot.</p>
+    <div class="tbl"><table>
+        <tr><th>Label</th><th>Portal link</th><th>Place</th><th>Note</th></tr>
+        <tr><td>Dashboard</td><td><code>/</code></td><td>Main</td><td></td></tr>
+        <tr><td>Clinical Case Bank</td><td><code>scenario-practice</code></td><td>Main</td><td></td></tr>
+        <tr><td>Recorded Lectures</td><td>Genius Class classroom link</td><td>Main</td><td>Opens in a new tab, as now</td></tr>
+        <tr><td>Online Mock</td><td><code>mock</code></td><td>Main</td><td></td></tr>
+        <tr><td>Mock Exam</td><td><code>exams</code></td><td>Main</td><td></td></tr>
+        <tr><td>Results</td><td><code>results</code></td><td>Main</td><td></td></tr>
+        <tr><td>Student Messages</td><td><code>student-messages</code></td><td>Main</td><td></td></tr>
+        <tr><td>Personal Development</td><td><code>personal-development-plan</code></td><td>My Account</td><td></td></tr>
+        <tr><td>Individualized Plan</td><td><code>individual-learning-plan</code></td><td>My Account</td><td></td></tr>
+        <tr><td>Apply to Jobs</td><td><code>applied-jobs</code></td><td>My Account</td><td>To confirm: today's name is "Applied Jobs"</td></tr>
+        <tr><td>Job Board</td><td><code>jobs</code></td><td>My Account</td><td></td></tr>
+        <tr><td>Study Plan</td><td><code>study-plan</code></td><td>My Account</td><td></td></tr>
+        <tr><td>Practice Booking</td><td><code>practices</code></td><td>My Account</td><td></td></tr>
+        <tr><td>Profile</td><td><code>profile</code></td><td>My Account</td><td>Added</td></tr>
+        <tr><td>Job Profile</td><td><code>job-profile</code></td><td>My Account</td><td>Added</td></tr>
+        <tr><td>Update Stage</td><td><code>stage</code></td><td>My Account</td><td>Added</td></tr>
+        <tr><td>Documents</td><td><code>docs</code></td><td>My Account</td><td>Added</td></tr>
+        <tr><td>Admin Messages</td><td><code>messages</code></td><td>My Account</td><td>Moved here from the dashboard's Send Message button</td></tr>
+        <tr><td>Change Password</td><td><code>change-password</code></td><td>My Account</td><td>Added</td></tr>
+        <tr><td>My Courses</td><td><code>booking</code></td><td>Bottom</td><td>To confirm: today's name is "Booking"</td></tr>
+        <tr><td>Subscription</td><td><code>book-subscription</code></td><td>Bottom</td><td></td></tr>
+        <tr><td>Understanding Results</td><td><code>understand</code></td><td>Bottom</td><td>Added; short for "Understanding Your Results"</td></tr>
+        <tr><td>Contact us</td><td><code>contact-us</code></td><td>Bottom</td><td>Added</td></tr>
+        <tr><td>Genius Class</td><td>geniusclass.co.uk</td><td>Bottom</td><td>Added</td></tr>
+        <tr><td>Logout</td><td><code>logout</code></td><td>Bottom</td><td></td></tr>
+    </table></div>
+
+    <h2>Where each part goes</h2>
+    <div class="tbl"><table>
+        <tr><th>Part of this file</th><th>Portal file</th></tr>
+        <tr><td>Part 1 style block</td><td>New <code>assets/theme/css/theme.css</code>, loaded after the old CSS in <code>frontend/header.php</code> and <code>frontend/header-min.php</code></td></tr>
+        <tr><td>Top bar</td><td><code>application/views/frontend/header.php</code></td></tr>
+        <tr><td>Sidebar</td><td><code>sidebar_links()</code> and <code>sidebar_submenu()</code> in <code>application/helpers/plab_helper.php</code>; wrapper in <code>frontend/sidebar.php</code></td></tr>
+        <tr><td>Dashboard</td><td><code>application/views/frontend/home.php</code></td></tr>
+        <tr><td>Footer</td><td><code>application/views/frontend/footer.php</code></td></tr>
+        <tr><td>Menu script</td><td><code>assets/theme/js/scripts.js</code></td></tr>
+    </table></div>
+
+    <h2>Rules while updating</h2>
+    <ul>
+        <li>Do not edit <code>color.css</code> or <code>color-scheme.css</code>. The admin panel loads them too.</li>
+        <li>Keep the PHP checks in the header: guests see Login and Register; logged-in students see My Account, Messages and Find A Study Partner.</li>
+        <li>Keep <code>$display_none</code> in the header and footer. The booking pages use it when they run inside an iframe.</li>
+        <li>Use the variables, never a typed colour. Replace old inline colours in the student views with classes.</li>
+        <li>The review bar and these guidelines (Part 2) stay out of the portal.</li>
+    </ul>
+
+    <h2>To confirm</h2>
+    <ol>
+        <li>"My Courses" is the Booking page, and "Apply to Jobs" is the Applied Jobs page.</li>
+        <li>Students and Online counts and the phone number leave the header.</li>
+        <li>Font: Fira Sans, chosen as close to the screenshot.</li>
+    </ol>
+</div>
+
+<script>
+/* ---- Copy to assets/theme/js/scripts.js ---- */
+(function () {
+    var app = document.querySelector('.ep-app');
+    var burger = app.querySelector('.ep-burger');
+    function setMenu(open) {
+        app.classList.toggle('ep-menu-open', open);
+        burger.setAttribute('aria-expanded', open);
+    }
+    burger.addEventListener('click', function () { setMenu(!app.classList.contains('ep-menu-open')); });
+    app.querySelector('.ep-shade').addEventListener('click', function () { setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+    app.querySelectorAll('.ep-group').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', open);
+            document.getElementById(btn.getAttribute('aria-controls')).hidden = !open;
+        });
+    });
+})();
+
+/* ---- Prototype only ---- */
+(function () {
+    function press(attr, value) {
+        document.querySelectorAll('[' + attr + ']').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute(attr) === value); });
+    }
+    function show(view) {
+        document.getElementById('preview').hidden = view !== 'preview';
+        document.getElementById('guide').hidden = view !== 'guide';
+        press('data-view', view);
+        window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.onclick = function () { show(b.dataset.view); }; });
+    document.querySelectorAll('#preview a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+    if (location.hash === '#guide') show('guide');
+})();
+</script>
+</body>
+</html>

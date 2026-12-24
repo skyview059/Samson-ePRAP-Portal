@@ -38,7 +38,7 @@
 
     .custom_title:hover {
         text-decoration: underline;
-        color: #6C00A1;
+        color: var(--theme-plum);
         font-weight: bold;
         transition: color 0.4s, font-weight 0.4s;
     }

@@ -132,7 +132,7 @@
                     </div>
                 </div>
                 <div class="col-md-4 text-right">
-                    <div style="padding-top: 60px">
+                    <div style="padding: 60px 0 15px">
                         <a href="<?= site_url('admin/online_mock?id=' . $scenario->exam_id); ?>"
                            class="btn btn-primary"><i class="fa fa-long-arrow-left"></i> Back to Mock</a>
                     </div>
@@ -264,7 +264,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-3" style="position: sticky; top: 20px; z-index: 99;">
+                <div class="col-md-3" style="position: sticky; top: 84px; z-index: 99;">
                     <div class="panel panel-default">
                         <div class="panel-heading">
                             <h3 class="panel-title text-center">Time Left</h3>

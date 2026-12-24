@@ -13,11 +13,11 @@
         font-size: 20px;
         text-align: center;
         font-weight: 700;
-        color: #198bcc;
+        color: var(--theme-plum);
     }
 
     .job_details_left h3 {
-        color: #4d7092;
+        color: var(--theme-plum);
         font-weight: 700;
         padding-bottom: 10px;
     }

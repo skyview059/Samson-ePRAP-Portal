@@ -4,7 +4,7 @@
         <form class="student-form form-inline" action="<?php echo site_url( 'student-messages/students'); ?>" method="get">
             <div class="row" style="margin-bottom: 15px;">
                 <div class="col-md-3 col-md-offset-3">
-                    <input type="text" class="form-control" style="width: 100%" placeholder="Student ID or Name" name="q" value="<?php echo $q; ?>">
+                    <input type="text" class="form-control" style="width: 100%" placeholder="SID or Name" name="q" value="<?php echo $q; ?>">
                 </div>
                 <div class="col-md-2">
                     <select class="form-control" name="exam_id" style="width: 100%">

@@ -36,6 +36,9 @@
     <script src="assets/lib/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
 
     <link rel="stylesheet" href="assets/lib/plugins/datepicker/datepicker3.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Purple skin: keep this after all other CSS -->
+    <link rel="stylesheet" href="assets/theme/css/theme.css?v=<?= filemtime(FCPATH . 'assets/theme/css/theme.css'); ?>">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/holder/2.9.6/holder.min.js" type="text/javascript"></script>
 
@@ -55,110 +58,22 @@
         gtag('config', 'G-4SE9JP8LD2');
     </script>
 </head>
-<body>
+<?php $display_none = $display_none ?? ''; ?>
+<body class="ep-page<?= strpos($display_none, 'style=') === 0 ? ' ep-embedded' : ''; ?>">
 
-<section class="header" <?= $display_none; ?>>
-    <div class="container">
-        <div class="row headers">
-            <div class="hidden-xs col-md-8 col-xs-12">
-                <div class="logo">
-                    <a href="https://www.eprap.com/">
-                        <img alt="" src="assets/theme/images/logo.png" class="img-responsive">
-                    </a>
-                </div>
-            </div>
-            <div class="hidden-xs col-md-4 col-xs-6">
-                <div class="header-right clearfix">
-                    <div class="header-btn-top hidden-xs">
-                        <i class="fa fa-phone phone-align"> </i>
-                        <!-- <a href="tel: +4408000096888"> +44(0) 8000 096 888</a> <br> -->
-
-                        <i class="fa fa-circle phone-align" style="color: #FFC107"></i>
-                        <a href="" style="text-transform:none"> Students: <?php echo totalStudentCount(); ?></a>&nbsp;&nbsp;&nbsp;
-                        <i class="fa fa-circle phone-align" style="color: #198754"></i>
-                        <a href="" style="text-transform:none"> Online: <?php echo onlineStudentCount(); ?></a> <br>
-                    </div>
-                </div>
-            </div>
-            <div class="visible-xs col-xs-12 header-contact">
-                <div class="header-btn-top">
-                    <i class="fa fa-phone"></i>
-                    <a href="tel:+4408000096888">+44(0) 8000 096 888</a>
-                </div>
-
-                <div class="header-btn-top">
-                    <i class="fa fa-circle phone-align" style="color: #FFC107"></i>
-                    <a href="" style="text-transform:none"> Students: <?php echo totalStudentCount(); ?></a>&nbsp;&nbsp;&nbsp;
-                    <i class="fa fa-circle phone-align" style="color: #198754"></i>
-                    <a href="" style="text-transform:none"> Online: <?php echo onlineStudentCount(); ?></a> <br>
-                </div>
-            </div>
-        </div>
-    </div>
-    <nav class="navbar navbar-primary">
-        <div class="container">
-            <div class="navbar-header">
-                <div class="visible-xs col-md-9 col-xs-9">
-                    <div class="logo">
-                        <a href="https://www.eprap.com/">
-                            <img alt="" src="assets/theme/images/logo.png" class="img-responsive">
-                        </a>
-                    </div>
-                </div>
-                <div class="visible-xs col-md-3">
-                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myHeaderNavbar">
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
-                </div>
-            </div>
-            <div class="collapse navbar-collapse" id="myHeaderNavbar">
-                <ul class="nav navbar-nav">
-                    <li>
-                        <a href="https://www.eprap.com/">Home</a>
-                    </li>
-                    <li>
-                        <a href="https://www.eprap.com/about-us">About Us</a>
-                    </li>
-                    <li>
-                        <a href="https://www.eprap.com/osce-assessment">OSCE Assessment</a>
-                    </li>
-                    <li>
-                        <a href="https://www.eprap.com/contact-us">Contact Us</a>
-                    </li>
-
-                    <li class="<?=$this->uri->segment( 1 ) == 'book-course' ? 'active' : '';?>">
-                        <a href="<?=base_url('book-course');?>" target="_self"> Book Course </a>
-                    </li>
-
-                    <li class="<?=$this->uri->segment( 1 ) == 'book-subscription' ? 'active' : '';?>">
-                        <a href="<?=base_url('book-subscription');?>" target="_self"> Subscription </a>
-                    </li>
-
-                    <?php
-                    if ( !getLoginStudentData( 'student_id' ) ): ?>
-                        <li class="<?=$this->uri->segment( 1 ) == 'login' ? 'active' : '';?>">
-                            <a href="<?=base_url();?>login" target="_self">Login</a>
-                        </li>
-                        <li class="<?=$this->uri->segment( 1 ) == 'sign-up' ? 'active' : '';?>">
-                            <a href="<?=base_url();?>sign-up" target="_self">Register</a>
-                        </li>
-                        
-                    <?php else: ?>
-                        <li class="hidden-xs <?=$this->uri->segment( 1 ) == 'profile' ? ' active' : '';?>">
-                            <a href="<?=base_url();?>profile" target="_self">My Account</a>
-                        </li>
-                        <li class="hidden-xs <?=$this->uri->segment( 1 ) == 'messages' ? ' active' : '';?>">
-                            <a href="<?=base_url();?>student-messages" target="_self">Messages</a>
-                        </li>
-                        <li class="hidden-xs <?=$this->uri->segment( 1 ) == 'messages' ? ' active' : '';?>">
-                            <a href="<?=base_url();?>student-messages/find-a-study-partner" target="_self">Find a study Partner</a>
-                        </li>
-                    <?php endif;?>
-
-                </ul>
-            </div>
-        </div>
-    </nav>
-</section>
+<header class="ep-header" <?= $display_none; ?>>
+    <a class="ep-logo" href="https://www.eprap.com/"><img src="assets/theme/images/logo.png" alt="ePRAP"></a>
+    <ul class="ep-nav" id="ep-nav">
+        <?php foreach (student_top_links() as $item): ?>
+            <li<?= $item['active'] ? ' class="is-active"' : ''; ?>><a href="<?= $item['url']; ?>"><?= $item['label']; ?></a></li>
+        <?php endforeach; ?>
+        <?php if (getLoginStudentData('student_id')): ?>
+            <li class="ep-drawer-only"><a href="<?= site_url('student-messages/find-a-study-partner'); ?>">Find A Study Partner</a></li>
+        <?php endif; ?>
+    </ul>
+    <?php if (getLoginStudentData('student_id')): ?>
+        <a class="ep-header-cta" href="<?= site_url('student-messages/find-a-study-partner'); ?>"><i class="fa fa-users" aria-hidden="true"></i> Find A Study Partner</a>
+    <?php endif; ?>
+    <?php $this->load->view('frontend/font_size'); ?>
+    <button class="ep-burger" type="button" aria-label="Menu" aria-expanded="false"><i class="fa fa-bars" aria-hidden="true"></i></button>
+</header>

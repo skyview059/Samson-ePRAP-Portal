@@ -131,8 +131,7 @@
         </div>
         <div class="col-md-5 text-right">
             <div style="padding-top: 60px">
-                <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">Student ID
-                    No: <?= showStudentID(); ?></h4>
+                <h4 style="text-align: right; font-weight: 700; margin-bottom: 15px;">SID: <?= showStudentID(); ?></h4>
                 <button class="btn btn-primary" onclick="startPractice()">Practice <i
                             class="fa fa-long-arrow-right"></i></button>
                 <button type="button" class="btn btn-info" onclick="copyURL()"><i class="fa fa-copy"></i> Copy Scenario

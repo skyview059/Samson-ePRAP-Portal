@@ -43,7 +43,7 @@
                             <!--<td class="text-center"><?php //echo countConversation($m->id); ?></td>-->                                    
                             <td><?php echo globalDateTimeFormat($m->open_at); ?></td>
                             <td class="text-center">
-                                <a style="color: #196da4;font-weight: bold;" href="<?= $link; ?>" class="">
+                                <a class="theme-link" href="<?= $link; ?>">
                                     Read
                                 </a>
                             </td>
