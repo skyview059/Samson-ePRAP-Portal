@@ -65,11 +65,13 @@ class Auth extends MX_Controller
 //            exit;
 //        }
 
-        // Start::Send OTP to Email
-        $this->sendToEmail($user, $password);
-        // End::Send OTP to Email
+        // Send OTP to Email, only when this device is not verified yet
+        $device_token = getUserIdentifyData( $user->id, 'token' );
+        if ( !isTrustedDevice( 'user_logs', 'user_id', $user->id, $device_token ) ) {
+            $this->sendToEmail($user, $password);
+        }
 
-        $history_id  = $this->login_history( $user );
+        $history_id  = $this->login_history( $user, $device_token );
         $cookie_data = json_encode( [
             'user_id'   => $user->id,
             'user_mail' => $user->email,
@@ -128,7 +130,7 @@ class Auth extends MX_Controller
             'email'     => $opt_info['email'],
         ] );
 
-        echo ajaxRespond( 'OK', $OTP );
+        echo ajaxRespond( 'OK', 'Verification code sent' );
         exit;
     }
 
@@ -163,7 +165,7 @@ class Auth extends MX_Controller
             'student_id' => $opt_info['student_id'],
             'password'   => $opt_info['password'],
         ] );
-        echo ajaxRespond( 'OK', $OTP );
+        echo ajaxRespond( 'OK', 'Verification code sent' );
         exit;
     }
 
@@ -199,10 +201,11 @@ class Auth extends MX_Controller
             'value'  => base64_encode( json_encode( ['token' => $token] ) ),
             'expire' => ( 365 * 24 * 60 * 60 ),
             'secure' => false,
+            'httponly' => true,
         ];
         $this->input->set_cookie( $identify_cookie );
 
-        $history_id  = $this->login_history( $user );
+        $history_id  = $this->login_history( $user, $token );
         $cookie_data = json_encode( [
             'user_id'   => $user->id,
             'user_mail' => $user->email,
@@ -300,7 +303,7 @@ class Auth extends MX_Controller
 
     }
 
-    private function login_history( $user ){
+    private function login_history( $user, $device_token ){
         $this->load->library( 'user_agent' );
         if ( $this->agent->is_browser() ) {
             $agent = $this->agent->browser();
@@ -317,7 +320,7 @@ class Auth extends MX_Controller
             'login_time' => date( 'Y-m-d H:s:i' ),
             'ip'         => getenv( 'REMOTE_ADDR' ),
             'role_id'    => $user->role_id,
-            'token'      => getUserIdentifyData( $user->id, 'token' ),
+            'token'      => deviceTokenHash( $device_token ),
             'browser'    => $agent,
             'device'     => $this->agent->platform(),
         ];
@@ -353,7 +356,7 @@ class Auth extends MX_Controller
             'password'      => $password
         ]);
 
-        echo ajaxRespond('OTP', $OTP);
+        echo ajaxRespond('OTP', 'Verification code sent');
         exit;
     }
 
@@ -372,7 +375,7 @@ class Auth extends MX_Controller
                 'password'      => $password,
             ]);
 
-            echo ajaxRespond('OTP', $OTP);
+            echo ajaxRespond('OTP', 'Verification code sent');
             exit;
         }
     }
