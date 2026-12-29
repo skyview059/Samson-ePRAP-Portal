@@ -382,7 +382,7 @@ class Auth_student extends MX_Controller {
 
         $history = [
             'student_id'    => $user->id,
-            'login_time'    => date('Y-m-d H:s:i'),            
+            'login_time'    => date('Y-m-d H:i:s'),            
             'ip'            => getenv('REMOTE_ADDR'),
             'token'         => deviceTokenHash($device_token),
             'browser'       => $agent,

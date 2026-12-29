@@ -317,7 +317,7 @@ class Auth extends MX_Controller
 
         $history = [
             'user_id'    => $user->id,
-            'login_time' => date( 'Y-m-d H:s:i' ),
+            'login_time' => date( 'Y-m-d H:i:s' ),
             'ip'         => getenv( 'REMOTE_ADDR' ),
             'role_id'    => $user->role_id,
             'token'      => deviceTokenHash( $device_token ),
