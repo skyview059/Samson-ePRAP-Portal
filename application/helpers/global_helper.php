@@ -122,6 +122,46 @@ function getUserIdentifyData($user_id, $key = '')
     return isset($global->$key) ? $global->$key : null;
 }
 
+/**
+ * Hash of a device token, as stored in the `token` column of the login logs.
+ * Base64 of SHA-256 is 44 characters, so it fits varchar(50).
+ */
+function deviceTokenHash($token)
+{
+    return base64_encode(hash('sha256', $token, true));
+}
+
+/**
+ * True when this device token passed an OTP check, or was used to log in,
+ * for this account within the last 365 days.
+ *
+ * @param string $table  student_logs or user_logs
+ * @param string $column student_id or user_id
+ */
+function isTrustedDevice($table, $column, $account_id, $token)
+{
+    if (!is_string($token) || $token === '') {
+        return false;
+    }
+
+    $hash = deviceTokenHash($token);
+    $rows = get_instance()->db
+        ->select('token')
+        ->where($column, (int) $account_id)
+        ->where('token', $hash)
+        ->where('login_time >=', date('Y-m-d H:i:s', strtotime('-365 days')))
+        ->get($table)
+        ->result();
+
+    // The column collation ignores case, so compare the exact value here.
+    foreach ($rows as $row) {
+        if (hash_equals($row->token, $hash)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function numericDropDown($i = 0, $end = 12, $incr = 1, $selected = 0)
 {
     $option = '';

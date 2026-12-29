@@ -49,11 +49,13 @@ class Auth_student extends MX_Controller {
             //  $this->sendToPhone($mobile_no, $user, $password);
         // End::Send OTP to mobile phone
 
-        // Start::Send OTP to Email
+        // Send OTP to Email, only when this device is not verified yet
+        $device_token = getStudentIdentifyData($user->id, 'token');
+        if (!isTrustedDevice('student_logs', 'student_id', $user->id, $device_token)) {
             $this->sendToEmail($user, $password);
-        // End::Send OTP to Email
+        }
 
-        $history_id = $this->login_history( $user );
+        $history_id = $this->login_history( $user, $device_token );
 
         $cookie_data = json_encode([
             'student_id'    => $user->id,
@@ -113,7 +115,7 @@ class Auth_student extends MX_Controller {
             'password'      => $opt_info['password']
         ]);
 
-        echo ajaxRespond('OK', $OTP);
+        echo ajaxRespond('OK', 'Verification code sent');
         exit;
     }
     
@@ -145,11 +147,12 @@ class Auth_student extends MX_Controller {
             'name' => $student->id.'_identify',
             'value' => base64_encode(json_encode(['token' => $token])),
             'expire' => (365*24*60*60),
-            'secure' => false
+            'secure' => false,
+            'httponly' => true
         ];
         $this->input->set_cookie($identify_cookie);
         
-        $history_id = $this->login_history( $student );
+        $history_id = $this->login_history( $student, $token );
         $cookie_data = json_encode([
             'student_id' => $student->id,
             'student_email' => $student->email,
@@ -365,7 +368,7 @@ class Auth_student extends MX_Controller {
         
     }
   
-    private function  login_history( $user ) {
+    private function  login_history( $user, $device_token ) {
         $this->load->library('user_agent');
         if ($this->agent->is_browser()){
             $agent = $this->agent->browser();
@@ -381,7 +384,7 @@ class Auth_student extends MX_Controller {
             'student_id'    => $user->id,
             'login_time'    => date('Y-m-d H:s:i'),            
             'ip'            => getenv('REMOTE_ADDR'),
-            'token'         => getStudentIdentifyData($user->id, 'token'),
+            'token'         => deviceTokenHash($device_token),
             'browser'       => $agent,
             'device'        => $this->agent->platform(),
         ];
@@ -418,7 +421,7 @@ class Auth_student extends MX_Controller {
             'password'      => $password
         ]);
 
-        echo ajaxRespond('OTP', $OTP);
+        echo ajaxRespond('OTP', 'Verification code sent');
         exit;
     }
 
@@ -437,7 +440,7 @@ class Auth_student extends MX_Controller {
                 'password'      => $password,
             ]);
 
-            echo ajaxRespond('OTP', $OTP);
+            echo ajaxRespond('OTP', 'Verification code sent');
             exit;
         }
     }
