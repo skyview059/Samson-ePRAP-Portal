@@ -47,12 +47,18 @@ class Api extends MX_Controller
 
     /**
      * Active courses grouped by package type (Mock, Live Course, Question Bank).
+     * Live courses without an upcoming date are left out.
      */
     private function activeCourses()
     {
         $this->db->select('id,serial_no, package_type, name, description, price, duration, booking_limit');
         $this->db->from('courses');
         $this->db->where('status', 'Active');
+        // A live course can only be booked on an upcoming date, so hide it when it has none.
+        // Same date rule as the booking pages (start_date >= now()).
+        $this->db->where("(NOT (package_type <=> 'Live Course') OR EXISTS (
+            SELECT 1 FROM course_dates AS cd WHERE cd.course_id = courses.id AND cd.start_date >= NOW()
+        ))", null, false);
         // ENUM column sorts by its definition order: Mock, Live Course, Question Bank.
         $this->db->order_by('package_type', 'ASC');
         $this->db->order_by('serial_no', 'ASC');
